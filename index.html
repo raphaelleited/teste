@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de RPG</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<style>
+:root{--bg:#14151a;--card:#1e2028;--fg:#e8e8ee;--mut:#9a9aa8;--bd:#33353f;--ac:#6c8cff;--acfg:#fff;--dg:#e5534b}
+[data-theme=claro]{--bg:#f4f4f6;--card:#fff;--fg:#1d1d1f;--mut:#6e6e73;--bd:#d8d8de;--ac:#3b6ef5;--acfg:#fff}
+[data-theme=dracula]{--bg:#282a36;--card:#343746;--fg:#f8f8f2;--mut:#a0a4bd;--bd:#44475a;--ac:#bd93f9;--acfg:#282a36}
+[data-theme=nord]{--bg:#2e3440;--card:#3b4252;--fg:#eceff4;--mut:#a3adc2;--bd:#4c566a;--ac:#88c0d0;--acfg:#2e3440}
+[data-theme=solarized]{--bg:#fdf6e3;--card:#eee8d5;--fg:#4a5f66;--mut:#8a9899;--bd:#d6cfb8;--ac:#268bd2;--acfg:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Georgia,"Iowan Old Style",serif}
+h1,h2,h3,button,input,select,textarea,small,.pill{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:1.1rem;cursor:pointer}
+h2{margin:0 0 12px;font-size:1.2rem}h3{margin:0 0 10px;font-size:1rem}
+header select{width:auto}
+main{max-width:1100px;margin:0 auto;padding:20px}
+input,select,textarea{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;margin-bottom:8px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace}
+.sheet textarea{font-family:inherit}
+button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--ac)}
+button.pri,.tabs .on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+button.danger{color:var(--dg)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.pc{cursor:pointer;margin:0}.pc:hover{border-color:var(--ac)}
+.mut,small{color:var(--mut)}
+.hide{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{margin:0}.bar .title{flex:1;min-width:180px;margin:0;font-size:1.15rem;font-weight:600}
+.pill{border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}
+.bar2{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin:4px 0 8px;flex-basis:100%}
+.bar2 i{display:block;height:100%;background:var(--ac)}
+.sheet{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start}
+.wheel{position:relative;aspect-ratio:1;width:100%;max-width:380px;margin:0 auto 20px;border:2px dashed var(--bd);border-radius:50%}
+.at{position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;background:var(--card);border:2px solid var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.at input,.mid input{width:72%;text-align:center;border:0;background:transparent;margin:0;padding:0;font-size:1.25rem;font-weight:700;-moz-appearance:textfield}
+.at input::-webkit-outer-spin-button,.at input::-webkit-inner-spin-button,.mid input::-webkit-outer-spin-button,.mid input::-webkit-inner-spin-button{-webkit-appearance:none}
+.at b{color:var(--ac);font-size:.85rem;font-family:system-ui,sans-serif}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;text-align:center}
+.rec{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rec input{width:64px;margin:0}.rec .rn{flex:1;min-width:80px;width:auto}.rec button{padding:6px 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.row{display:flex;gap:6px;margin-bottom:6px}.row input,.row textarea{margin:0}.row .sm{width:72px;flex:none}.row.col{flex-direction:column;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left}
+td input{margin:0}td input[type=checkbox]{width:auto}td .sm{width:64px}
+th{font-size:12px;color:var(--mut);font-weight:500}
+@media(max-width:800px){.sheet,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1 data-a="home">🎲 Mesa de RPG</h1>
+<select id="th" aria-label="Tema">
+<option value="escuro">Escuro</option><option value="claro">Claro</option>
+<option value="dracula">Dracula</option><option value="nord">Nord</option><option value="solarized">Solarized</option>
+</select>
+</header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script src="systems.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
