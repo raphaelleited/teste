@@ -18,3 +18,8 @@ alter table mesas enable row level security;
 alter table personagens enable row level security;
 create policy "acesso mesas" on mesas for all using (true) with check (true);
 create policy "acesso personagens" on personagens for all using (true) with check (true);
+
+-- Permissões para a chave publishable (papel "anon")
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.mesas to anon;
+grant select, insert, update, delete on public.personagens to anon;
