@@ -2,5 +2,5 @@
 // Deixe vazio para testar localmente (as mesas ficam só no seu navegador).
 window.CONFIG = {
   url: "https://ofvjeekmgeqjnbmwfnzy.supabase.co",   // ex: "https://abcd1234.supabase.co"
-  key: "sb_publishable_2T3kejz26uFDL5iSGLBnRg_oS4OwUWr"    // chave "anon" / "publishable"
+  key: "sb_publishable_KsobGK4P2gT-Aw-tGA0uMQ_U0Yg5TQ3"    // chave "anon" / "publishable"
 };
