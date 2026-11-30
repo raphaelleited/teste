@@ -1,5 +1,6 @@
 // Cada sistema é um objeto. Para criar um novo, copie um bloco e adicione em SYSTEMS.
 // atributos: roda à esquerda        recursos: barras (auto = máximo calculado por S.auto)
+// h: campo no cabeçalho do personagem   o: lista fechada   cores: a classe muda a cor de destaque
 // campos: campos de texto (sem "g" = card de identidade; g = nome da aba onde aparecem)
 // pericias: [{n, a(atributo), f(flags: t somente treinada, c carga, e especialização)}]
 // pk: modo das perícias (op1 | op2 | num)   der: valores derivados   listas: abas de listas
@@ -20,9 +21,9 @@ const SYSTEMS = {
     atributos: ["AGI", "INT", "VIG", "PRE", "FOR"].map(k => ({ k })),
     recursos: [{ n: "PV", v: 0, m: 0, auto: "pv", a: 0 }, { n: "PE", v: 0, m: 0, auto: "pe", a: 0 }, { n: "SAN", v: 0, m: 0, auto: "san", a: 0 }],
     campos: [
-      { k: "origem", n: "Origem", l: ["Acadêmico", "Agente de Saúde", "Amnésico", "Artista", "Atleta", "Chef", "Criminoso", "Cultista Arrependido", "Desgarrado", "Engenheiro", "Executivo", "Escritor", "Investigador", "Jornalista", "Lutador", "Magnata", "Mercenário", "Militar", "Operário", "Policial", "Religioso", "Servidor Público", "T.I.", "Teórico da Conspiração", "Trabalhador Rural", "Trambiqueiro", "Universitário", "Vítima"] },
-      { k: "classe", n: "Classe", l: ["Combatente", "Especialista", "Ocultista"] },
-      { k: "trilha", n: "Trilha", l: ["Aniquilador", "Comandante de Campo", "Guerreiro", "Operações Especiais", "Tropa de Choque", "Atirador de Elite", "Infiltrador", "Médico de Campo", "Negociador", "Técnico", "Conduíte", "Flagelador", "Graduado", "Intuitivo", "Lâmina Paranormal"] },
+      { k: "origem", n: "Origem", h: 1, l: ["Acadêmico", "Agente de Saúde", "Amnésico", "Artista", "Atleta", "Chef", "Criminoso", "Cultista Arrependido", "Desgarrado", "Engenheiro", "Executivo", "Escritor", "Investigador", "Jornalista", "Lutador", "Magnata", "Mercenário", "Militar", "Operário", "Policial", "Religioso", "Servidor Público", "T.I.", "Teórico da Conspiração", "Trabalhador Rural", "Trambiqueiro", "Universitário", "Vítima"] },
+      { k: "classe", n: "Classe", h: 1, l: ["Combatente", "Especialista", "Ocultista"] },
+      { k: "trilha", n: "Trilha", h: 1, l: ["Aniquilador", "Comandante de Campo", "Guerreiro", "Operações Especiais", "Tropa de Choque", "Atirador de Elite", "Infiltrador", "Médico de Campo", "Negociador", "Técnico", "Conduíte", "Flagelador", "Graduado", "Intuitivo", "Lâmina Paranormal"] },
       { k: "desl", n: "Deslocamento", v: "9m / 6q" },
       { k: "deq", n: "Defesa: equipamento", t: "number" }, { k: "dou", n: "Defesa: outros", t: "number" },
       { k: "prot", n: "Proteção" }, { k: "resi", n: "Resistências" },
@@ -41,12 +42,12 @@ const SYSTEMS = {
   },
 
   op2: {
-    nome: "Ordem Paranormal RPG II", pk: "op2", dado: true, base: "d6",
+    nome: "Ordem Paranormal RPG II", pk: "op2", cores: true, dado: true, base: "d6",
     atributos: [{ k: "Físico" }, { k: "Mente" }, { k: "Emoção" }],
     recursos: [{ n: "PV", v: 10, m: 10 }, { n: "PD", v: 10, m: 10 }],
     campos: [
-      { k: "classe", n: "Classe", l: ["Analista", "Executor", "Vigilante"] },
-      { k: "origem", n: "Origem" }
+      { k: "classe", n: "Classe", h: 1, o: ["Analista", "Executor", "Vigilante"] },
+      { k: "origem", n: "Origem", h: 1 }
     ],
     pericias: sk([["Acrobacia","Físico"],["Animais","Emoção"],["Aptidão","Mente","e"],["Atletismo","Físico"],["Bruxaria","Mente"],["Crime","Físico"],["Disciplina","Emoção"],["Enganação","Emoção"],["Furtividade","Físico"],["Inspecionar","Mente"],["Intimidar","Emoção"],["Intuição","Emoção"],["Luta","Físico"],["Medicina","Mente"],["Ofício","Mente","e"],["Percepção","Mente"],["Persuasão","Emoção"],["Pontaria","Físico"],["Sobrevivência","Mente"],["Vigor","Físico"]]),
     listas: [LI, { k: "relacoes", n: "Relações", cols: [{ k: "n", p: "Pessoa", w: 130 }, { k: "g", p: "Vínculo", o: ["0", "1", "2", "3"], w: 70 }, { k: "d", p: "Sentimento e descrição", w: 300 }] }],
