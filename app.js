@@ -40,8 +40,12 @@ async function LOC(m, t, q, b) {
 const api = REMOTE ? REM : LOC;
 
 /* ---------- Estado ---------- */
-let M, S, MOD, PER, isGM, chars = [], cur, tab = 'itens', sub = 'passiva', timer, sv, lastEdit = 0, pickOpen = false;
+let M, S, MOD, PER, isGM, chars = [], cur, tab = 'itens', sub = 'passiva', timer, sv, lastEdit = 0, pickOpen = false, newOpen = false;
 const stop = () => clearInterval(timer);
+const VIS = { oculta: 'Oculta', visivel: 'Visível', editavel: 'Editável' };
+const canEdit = c => isGM || c.owner === uid || c.data.vis === 'editavel';
+const canCfg = c => isGM || c.owner === uid;
+const canSee = c => canCfg(c) || (c.data.vis || 'oculta') !== 'oculta';
 const LS = () => S.listas || [LI];
 const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'];
 const DI = [['aparencia', 'Aparência'], ['historico', 'Histórico'], ['notas', 'Anotações']];
@@ -61,7 +65,7 @@ function applyCls() {
 }
 
 /* ---------- Formas dos dados ---------- */
-const SH = { d4: '50,6 96,90 4,90', d6: '10,10 90,10 90,90 10,90', d8: '50,2 98,50 50,98 2,50', d10: '28,4 72,4 98,38 98,62 72,96 28,96 2,62 2,38', d12: '50,4 96,38 78,92 22,92 4,38', d20: '26,6 74,6 98,50 74,94 26,94 2,50' };
+const SH = { d4: '50,6 96,90 4,90', d6: '10,10 90,10 90,90 10,90', d8: '50,2 98,50 50,98 2,50', d10: '50,10 98,30 98,70 50,90 2,70 2,30', d12: '50,4 96,38 78,92 22,92 4,38', d20: '26,6 74,6 98,50 74,94 26,94 2,50' };
 const shape = (d, s = 64) => `<svg class="sh" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${SH[d] || SH.d6}"/><text x="50" y="${d == 'd4' ? 68 : 52}" text-anchor="middle" dominant-baseline="central" font-size="${d.length > 2 ? 34 : 42}">${d.slice(1)}</text></svg>`;
 
 /* ---------- Cubinhos ---------- */
@@ -78,7 +82,7 @@ thSel.onchange = () => { localStorage.theme = thSel.value; root.dataset.theme = 
 
 /* ---------- Telas ---------- */
 function home() {
-  stop(); M = cur = null; root.dataset.cls = '';
+  stop(); M = cur = null; root.dataset.cls = ''; app.classList.remove('ro');
   const saved = JSON.parse(localStorage.mesas || '[]');
   app.innerHTML = `<div class="grid2">
   <section class="card"><h2>Criar mesa</h2>
@@ -100,7 +104,7 @@ async function enter(c, key) {
   if (!r[0]) return alert('Mesa não encontrada. Confira o código.');
   const sis = typeof r[0].sistema === 'string' ? SYSTEMS[r[0].sistema] : null;
   if (!sis) return alert('Esta mesa usa um sistema que não está mais disponível. Crie uma nova mesa.');
-  M = r[0]; S = sis; compile();
+  M = r[0]; S = sis; compile(); newOpen = false;
   if (key && key.trim() === M.gm_key) localStorage['gm_' + c] = M.gm_key;
   isGM = localStorage['gm_' + c] === M.gm_key;
   const l = JSON.parse(localStorage.mesas || '[]').filter(m => m.c !== c);
@@ -117,18 +121,21 @@ async function mesa() {
 
 const card = c => {
   const d = c.data, sb = [d.campos?.classe, S.centro ? `NEX ${d.campos?.nex ?? ''}%` : `Nível ${d.nivel}`].filter(Boolean).join(' · ');
-  return `<div class="card pc" data-a="ver:${c.id}">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.nome)}</b><br><small>${esc(sb)}</small>
+  return `<div class="card pc" data-a="ver:${c.id}">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.nome)}</b><br><small>${esc(sb)}</small><br><small>${c.data.porMestre ? 'Mestre · ' : ''}${VIS[c.data.vis || 'oculta']}</small>
   ${(d.recursos || []).filter(r => 'm' in r).slice(0, 3).map(r => `<div style="margin-top:6px"><small>${esc(r.n)} <b>${r.v} | ${r.m}</b></small>${cubes(r, 0, true)}</div>`).join('')}</div></div>`;
 };
 
 function draw() {
-  root.dataset.cls = '';
-  const mine = isGM ? chars : chars.filter(c => c.owner === uid);
+  root.dataset.cls = ''; app.classList.remove('ro');
+  const own = chars.filter(c => c.owner === uid), oth = chars.filter(c => c.owner !== uid && canSee(c));
+  const sec = (t, l) => l.length ? `<h3 style="margin:20px 0 10px">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
+  const novo = S.prontos ? `<div class="card"><h3>Novo personagem</h3><p class="mut">Comece em branco ou escolha um personagem pronto, já preenchido.</p><div class="picker" style="border:0;padding:0;margin:0"><button data-a="nova:">${ico('plus')}<span>Em branco</span></button>${S.prontos.map(p => `<button data-a="nova:${p.id}"><img src="img/tokens/${p.avatar}.png" alt=""><span>${esc(p.nome)}</span><small>${esc(p.classe)}</small></button>`).join('')}</div></div>` : '';
   app.innerHTML = `<div class="bar">${btn('home', 'out', 'Sair')}<h2>${esc(M.nome)}</h2><small>${esc(S.nome)}</small>
   <button class="pill" data-a="copiar" title="Copiar link de convite">${ico('copy')}<span>Código ${M.code}</span></button>
   ${isGM ? `<span class="pill chip">${ico('key')} Chave do mestre <b>${M.gm_key}</b></span>` : ''}
-  <span style="flex:1"></span>${btn('novo', 'plus', 'Novo personagem', 'pri')}</div>
-  <div class="cards">${mine.map(card).join('') || '<p class="mut">Nenhum personagem ainda. Crie o primeiro com o botão acima.</p>'}</div>`;
+  <span style="flex:1"></span>${btn('novo', 'plus', 'Novo personagem', 'pri')}</div>${newOpen ? novo : ''}
+  ${sec(isGM ? 'Fichas do mestre' : 'Minhas fichas', own)}${sec(isGM ? 'Fichas dos jogadores' : 'Outras fichas da mesa', oth)}
+  ${own.length || oth.length ? '' : '<p class="mut">Nenhum personagem ainda. Crie o primeiro com o botão acima.</p>'}`;
 }
 
 /* ---------- Ficha ---------- */
@@ -141,12 +148,12 @@ function fields(g, h) {
 function head() {
   const d = cur.data, nv = S.centro ? '' : `<label class="fl"><small>Nível</small><input type="number" data-p="nivel" value="${d.nivel}"></label>`;
   return `<div class="card"><div class="head"><button class="av${d.avatar ? '' : ' empty'}" data-a="pick" aria-label="Escolher imagem do personagem">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : ico('user')}</button>
-  <div class="hm"><input class="name" data-p="@nome" value="${esc(cur.nome)}" aria-label="Nome do personagem" placeholder="Nome do personagem"><div class="meta">${fields(undefined, 1)}${nv}</div></div></div>
+  <div class="hm"><input class="name" data-p="@nome" value="${esc(cur.nome)}" aria-label="Nome do personagem" placeholder="Nome do personagem"><div class="meta">${fields(undefined, 1)}${nv}<label class="fl"><small>Visibilidade</small>${sel('vis', d.vis || 'oculta', [['oculta', 'Oculta para outros jogadores'], ['visivel', 'Visível (somente leitura)'], ['editavel', 'Editável por outros jogadores']])}</label></div></div></div>
   ${pickOpen ? `<div class="picker">${AV.map(([k, n]) => `<button class="${d.avatar == k ? 'on' : ''}" data-a="av:${k}"><img src="img/tokens/${k}.png" alt=""><small>${n}</small></button>`).join('')}<button data-a="av:">${ico('x')}<span>Sem imagem</span></button></div>` : ''}</div>`;
 }
 function dattrs() {
   const d = cur.data;
-  return `<div class="card"><h3>Atributos</h3>${S.atributos.map((a, i) => { const v = d.atributos[a.k]; return `<div class="da${i == 1 ? ' in' : ''}"><span class="an">${esc(a.k)}</span><div class="die" data-die="${a.k}"><img src="img/${v}.png" alt="">${shape(v)}<select data-p="atributos.${a.k}" aria-label="Dado de ${esc(a.k)}">${DICE.map(x => `<option${x == v ? ' selected' : ''}>${x}</option>`).join('')}</select></div></div>`; }).join('')}</div>`;
+  return `<div class="card"><h3>Atributos</h3>${S.atributos.map(a => { const v = d.atributos[a.k]; return `<div class="da"><div class="dg" data-die="${a.k}"><img src="img/${v}.png" alt="">${shape(v)}<select data-p="atributos.${a.k}" aria-label="Dado de ${esc(a.k)}">${DICE.map(x => `<option${x == v ? ' selected' : ''}>${x}</option>`).join('')}</select></div><span class="an">${esc(a.k)}</span></div>`; }).join('')}</div>`;
 }
 function wheel() {
   const d = cur.data, A = S.atributos, n = A.length, cp = S.centro?.p || 'nivel';
@@ -176,6 +183,7 @@ function listTab(l) {
   const d = cur.data;
   const cell = (c, i, it) => {
     const p = `${l.k}.${i}.${c.k}`, v = it[c.k] ?? c.v ?? '', st = `style="flex:1 1 ${c.w || 140}px"`;
+    if (c.cub) return `<div class="rel" ${st}>${Array.from({ length: c.cub }, (_, k) => `<i class="${k < (+it[c.k] || 0) ? 'on' : ''}" data-a="rel:${l.k}:${i}:${k}" title="Nível ${k + 1}"></i>`).join('')}</div>`;
     return c.o ? `<div ${st}>${sel(p, v, c.o)}</div>` : c.a ? `<textarea ${st} rows="2" data-p="${p}" placeholder="${esc(c.p)}">${esc(v)}</textarea>` : `<input ${st} data-p="${p}"${c.t ? ` type="${c.t}"` : ''} placeholder="${esc(c.p)}" title="${esc(c.p)}" value="${esc(v)}">`;
   };
   return `<div class="fg">${fields(l.k)}</div>` + d[l.k].map((it, i) => `<div class="row w">${l.cols.map(c => cell(c, i, it)).join('')}${btn(`del:${l.k}:${i}`, 'x', '', 'ico', 'Remover')}</div>`).join('') + btn(`add:${l.k}`, 'plus', 'Adicionar');
@@ -193,10 +201,17 @@ function tabHTML() {
 }
 function sheet() {
   applyCls();
-  app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}<span style="flex:1"></span>${btn('excluir', 'trash', 'Excluir', 'danger')}</div>${head()}
+  app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}<span style="flex:1"></span>${!canEdit(cur) ? '<span class="pill chip">Somente leitura</span>' : ''}${canCfg(cur) ? btn('excluir', 'trash', 'Excluir', 'danger') : ''}</div>${head()}
   <div class="sheet" id="sheet"><div>${S.dado ? dattrs() : wheel()}${resources()}${ident()}</div>
   <div class="card"><div class="tabs">${TABS().map(t => `<button class="${tab === t.k ? 'on' : ''}" data-a="tab:${t.k}">${t.n}</button>`).join('')}</div>${tabHTML()}</div></div>`;
   calc();
+  perms();
+}
+function perms() {
+  const ro = !canEdit(cur);
+  app.classList.toggle('ro', ro);
+  if (ro) app.querySelectorAll('.sheet input,.sheet select,.sheet textarea,.head input,.head select,.av').forEach(e => e.disabled = true);
+  const v = app.querySelector('[data-p="vis"]'); if (v) v.disabled = !canCfg(cur);
 }
 function calc() {
   const d = cur.data; let ch = 0;
@@ -230,8 +245,8 @@ function setp(p, v) {
   for (let i = 0; i < k.length - 1; i++) o = o[k[i]] ??= {};
   o[k[k.length - 1]] = v;
 }
-const dirty = () => { lastEdit = Date.now(); clearTimeout(sv); const c = cur; sv = setTimeout(() => save(c), 500); };
-const save = (c = cur) => c && api('PATCH', 'personagens', 'id=eq.' + c.id, { nome: c.nome, data: c.data }).catch(e => alert('Erro ao salvar: ' + e.message));
+const dirty = () => { if (!cur || !canEdit(cur)) return; lastEdit = Date.now(); clearTimeout(sv); const c = cur; sv = setTimeout(() => save(c), 500); };
+const save = (c = cur) => c && canEdit(c) && api('PATCH', 'personagens', 'id=eq.' + c.id, { nome: c.nome, data: c.data }).catch(e => alert('Erro ao salvar: ' + e.message));
 function syncCur() {
   const n = chars.find(c => c.id === cur.id); if (!n) return;
   const typing = app.contains(document.activeElement) && document.activeElement.matches('input,textarea,select');
@@ -246,10 +261,17 @@ app.addEventListener('input', e => {
   calc(); dirty();
 });
 
+async function novoPersonagem(pid) {
+  const pr = pid && S.prontos.find(p => p.id === pid), data = pr ? JSON.parse(JSON.stringify(pr.data)) : blank();
+  data.vis = isGM ? 'visivel' : 'oculta'; data.porMestre = isGM; newOpen = false;
+  const r = await api('POST', 'personagens', '', { mesa_id: M.id, owner: uid, nome: pr ? pr.nome : 'Novo personagem', data });
+  await load(); openSheet(r[0].id);
+}
 const openSheet = id => { cur = chars.find(c => c.id === id); tab = 'itens'; pickOpen = false; sheet(); };
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
-  const [a, x, y] = b.dataset.a.split(':');
+  const [a, x, y, z] = b.dataset.a.split(':');
+  if (cur && !canEdit(cur) && ['add', 'del', 'addrec', 'delrec', 'cube', 'rel', 'av', 'pick'].includes(a)) return;
   try {
     if (a === 'criar') {
       const n = $('#mn').value.trim() || 'Minha mesa', k = $('#ms').value, gm = crypto.randomUUID().slice(0, 8), c = gen();
@@ -259,7 +281,9 @@ document.addEventListener('click', async e => {
     else if (a === 'entrar') await enter($('#mc').value, $('#mk').value);
     else if (a === 'abrir') await enter(x);
     else if (a === 'copiar') { await navigator.clipboard.writeText(location.origin + location.pathname + '?m=' + M.code); b.querySelector('span').textContent = 'Link copiado'; }
-    else if (a === 'novo') { const r = await api('POST', 'personagens', '', { mesa_id: M.id, owner: uid, nome: 'Novo personagem', data: blank() }); await load(); openSheet(r[0].id); }
+    else if (a === 'novo') { if (S.prontos) { newOpen = !newOpen; draw(); } else await novoPersonagem(''); }
+    else if (a === 'nova') await novoPersonagem(x);
+    else if (a === 'rel') { const it = cur.data[x][y], k = +z + 1; it.g = (+it.g || 0) === k ? k - 1 : k; dirty(); sheet(); }
     else if (a === 'ver') openSheet(x);
     else if (a === 'voltar') { clearTimeout(sv); await save(); cur = null; await load(); draw(); }
     else if (a === 'excluir') { if (confirm('Excluir este personagem?')) { await api('DELETE', 'personagens', 'id=eq.' + cur.id); cur = null; await load(); draw(); } }
@@ -270,7 +294,7 @@ document.addEventListener('click', async e => {
     else if (a === 'cube') { const r = cur.data.recursos[x], k = +y + 1; r.v = r.v === k ? k - 1 : k; document.querySelector(`[data-p="recursos.${x}.v"]`).value = r.v; calc(); dirty(); }
     else if (a === 'add') {
       const l = LS().find(l => l.k === x);
-      (cur.data[x] ??= []).push(l ? Object.fromEntries(l.cols.map(c => [c.k, c.v ?? (c.o ? c.o[0] : '')])) : { n: '', d: '', tipo: sub });
+      (cur.data[x] ??= []).push(l ? Object.fromEntries(l.cols.map(c => [c.k, c.v ?? (c.o ? c.o[0] : c.cub ? 0 : '')])) : { n: '', d: '', tipo: sub });
       dirty(); sheet();
     }
     else if (a === 'del') { cur.data[x].splice(+y, 1); dirty(); sheet(); }
