@@ -1,76 +1,181 @@
-<!DOCTYPE html>
-<html lang="pt-BR" data-theme="escuro">
+<!doctype html>
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesa de RPG</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<title>Platina · Dark Souls</title>
 <style>
-:root{--bg:#14151a;--card:#1e2028;--fg:#e8e8ee;--mut:#9a9aa8;--bd:#33353f;--ac:#6c8cff;--acfg:#fff;--dg:#e5534b}
-[data-theme=claro]{--bg:#f4f4f6;--card:#fff;--fg:#1d1d1f;--mut:#6e6e73;--bd:#d8d8de;--ac:#3b6ef5;--acfg:#fff}
-[data-theme=dracula]{--bg:#282a36;--card:#343746;--fg:#f8f8f2;--mut:#a0a4bd;--bd:#44475a;--ac:#bd93f9;--acfg:#282a36}
-[data-theme=nord]{--bg:#2e3440;--card:#3b4252;--fg:#eceff4;--mut:#a3adc2;--bd:#4c566a;--ac:#88c0d0;--acfg:#2e3440}
-[data-theme=solarized]{--bg:#fdf6e3;--card:#eee8d5;--fg:#4a5f66;--mut:#8a9899;--bd:#d6cfb8;--ac:#268bd2;--acfg:#fff}
+:root{--bg:#14110f;--panel:#1d1915;--line:#3a3128;--ink:#e6dccb;--dim:#9a8f7c;--ember:#e0a33a;--ok:#7fa36b}
+@media (prefers-color-scheme:light){:root{--bg:#efe8da;--panel:#f7f2e7;--line:#cfc3ac;--ink:#2a2219;--dim:#6f6451;--ember:#a8671a;--ok:#4d7a3a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Georgia,"Iowan Old Style",serif}
-h1,h2,h3,button,input,select,textarea,small,.pill{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd)}
-h1{margin:0;font-size:1.1rem;cursor:pointer}
-h2{margin:0 0 12px;font-size:1.2rem}h3{margin:0 0 10px;font-size:1rem}
-header select{width:auto}
-main{max-width:1100px;margin:0 auto;padding:20px}
-input,select,textarea{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;margin-bottom:8px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace}
-.sheet textarea{font-family:inherit}
-button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
-button:hover{border-color:var(--ac)}
-button.pri,.tabs .on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
-button.danger{color:var(--dg)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.pc{cursor:pointer;margin:0}.pc:hover{border-color:var(--ac)}
-.mut,small{color:var(--mut)}
-.hide{display:none}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-.bar h2{margin:0}.bar .title{flex:1;min-width:180px;margin:0;font-size:1.15rem;font-weight:600}
-.pill{border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}
-.bar2{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin:4px 0 8px;flex-basis:100%}
-.bar2 i{display:block;height:100%;background:var(--ac)}
-.sheet{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start}
-.wheel{position:relative;aspect-ratio:1;width:100%;max-width:380px;margin:0 auto 20px;border:2px dashed var(--bd);border-radius:50%}
-.at{position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;background:var(--card);border:2px solid var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.at input,.mid input{width:72%;text-align:center;border:0;background:transparent;margin:0;padding:0;font-size:1.25rem;font-weight:700;-moz-appearance:textfield}
-.at input::-webkit-outer-spin-button,.at input::-webkit-inner-spin-button,.mid input::-webkit-outer-spin-button,.mid input::-webkit-inner-spin-button{-webkit-appearance:none}
-.at b{color:var(--ac);font-size:.85rem;font-family:system-ui,sans-serif}
-.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;text-align:center}
-.rec{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.rec input{width:64px;margin:0}.rec .rn{flex:1;min-width:80px;width:auto}.rec button{padding:6px 10px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.row{display:flex;gap:6px;margin-bottom:6px}.row input,.row textarea{margin:0}.row .sm{width:72px;flex:none}.row.col{flex-direction:column;margin-bottom:12px}
-table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left}
-td input{margin:0}td input[type=checkbox]{width:auto}td .sm{width:64px}
-th{font-size:12px;color:var(--mut);font-weight:500}
-@media(max-width:800px){.sheet,.grid2{grid-template-columns:1fr}}
-.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fl{display:block}.fl small{display:block}
-.row.w{flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:10px}.row.w input,.row.w textarea{min-width:0}.row.w select{margin:0}
-.at select{border:0;background:transparent;width:84%;text-align:center;margin:0;padding:0;font-size:1.1rem;font-weight:700;color:var(--fg)}
-td select{margin:0;width:auto}.esp{width:130px;margin:0 6px;padding:4px 8px}
-.rec b{min-width:28px;text-align:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:1.9rem;margin:0 0 4px;letter-spacing:.01em}
+.sub{color:var(--dim);margin:0 0 20px}
+.bar{height:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .6s}
+.count{display:flex;justify-content:space-between;margin:6px 0 18px;color:var(--dim);font-size:.9rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tools button,.tools input{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+.tools input{flex:1;min-width:140px}
+.tools button[aria-pressed=true]{border-color:var(--ember);color:var(--ember)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+details{margin:0 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+summary{cursor:pointer;padding:12px 14px;font-size:1.1rem;display:flex;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--dim);font-size:.85rem;white-space:nowrap;align-self:center}
+details[open] summary{border-bottom:1px solid var(--line)}
+details ul{padding:0 14px}
+li:first-child{border-top:0}
+.how{margin:2px 0 6px;font-size:.95rem}
+.how b{font-weight:600;color:var(--ember)}
+.en{color:var(--dim);font-size:.85rem;font-style:italic}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
+li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+li img{width:56px;height:56px;border-radius:4px;flex:none;background:var(--panel)}
+li h2{font-size:1.05rem;margin:0}
+li p{margin:2px 0 6px;color:var(--dim);font-size:.95rem}
+li .meta{font-size:.85rem;color:var(--dim)}
+li a{color:var(--ember)}
+li.done h2{color:var(--ok)}
+li.done h2::before{content:"✓ "}
+li.done img{opacity:.7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--ember);color:var(--ember)}
+.softmsg{margin-top:6px;padding:8px 10px;border-left:3px solid var(--ember);background:var(--bg);font-size:.9rem}
+.softmsg b{color:var(--ember)}
+.row{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}
+.row input{margin-top:5px;accent-color:var(--ember);width:18px;height:18px;flex:none}
+.row .t{font-size:.75rem;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:6px}
+.row.done .n{text-decoration:line-through;color:var(--dim)}
+.row .src{color:var(--dim);font-size:.9rem}
+.row .miss{color:var(--ember);font-size:.88rem}
+.soft-card{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:10px}
+.soft-card h2{font-size:1rem;margin:0 0 4px;color:var(--ember)}
+.soft-card p{margin:0;font-size:.95rem}
+.err{background:var(--panel);border:1px solid var(--ember);padding:14px;border-radius:6px}
 </style>
 </head>
 <body>
-<header>
-<h1 data-a="home">🎲 Mesa de RPG</h1>
-<select id="th" aria-label="Tema">
-<option value="escuro">Escuro</option><option value="claro">Claro</option>
-<option value="dracula">Dracula</option><option value="nord">Nord</option><option value="solarized">Solarized</option>
-</select>
-</header>
-<main id="app"></main>
-<script src="config.js"></script>
-<script src="systems.js"></script>
-<script src="app.js"></script>
+<main>
+  <h1 id="title">Platina de Dark Souls</h1>
+  <div class="tabs" id="games"><button data-g="ds1" aria-pressed="true">Dark Souls Remastered</button><button data-g="ds3" aria-pressed="false">Dark Souls III</button></div>
+  <p class="sub" id="sub">Carregando sua conta Steam…</p>
+  <div class="bar" role="progressbar" aria-label="Progresso"><i id="fill"></i></div>
+  <div class="count"><span id="n"></span><span id="when"></span></div>
+  <div class="tabs" id="views"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar conquista" aria-label="Buscar conquista">
+    <button id="hide" aria-pressed="true">Só pendentes</button>
+    <button id="sort" aria-pressed="false">Mais fáceis primeiro</button>
+    <button id="refresh">Atualizar</button>
+  </div>
+  <div id="list"></div>
+  <div id="items" hidden></div>
+  <div id="soft" hidden></div>
+</main>
+<script>
+let game='ds1',view='ach',D=null,onlyPending=true,easy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const openState={};
+let checks={};
+const ckKey=()=>'dsChecks_'+game;
+try{checks=JSON.parse(localStorage.getItem(ckKey())||'{}')}catch(e){checks={}}
+const saveChecks=()=>{try{localStorage.setItem(ckKey(),JSON.stringify(checks))}catch(e){}};
+
+async function load(){
+  try{
+    const r=await fetch('/api/achievements?game='+game);const j=await r.json();
+    if(j.error)throw new Error(j.error);
+    D=j;buildViews();render();
+    $('when').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    $('sub').innerHTML='<div class="err">Não consegui ler sua conta: '+esc(e.message)+
+    '. Confira a chave, o SteamID e se seus detalhes de jogo estão públicos na Steam.</div>';
+  }
+}
+function buildViews(){
+  const v=[['ach','Conquistas']];
+  if(D.collection.length)v.push(['items','Itens por área']);
+  if(D.softlocks.length)v.push(['soft','Softlocks']);
+  if(!v.some(x=>x[0]===view))view='ach';
+  $('views').innerHTML=v.length>1?v.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]===view}">${x[1]}</button>`).join(''):'';
+  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{view=b.dataset.v;buildViews();render()});
+}
+const item=a=>`<li class="${a.achieved?'done':''}">
+  <img src="${esc(a.icon)}" alt="" loading="lazy">
+  <div><h2>${esc(a.name)}</h2>
+  ${a.nameEn!==a.name?`<div class="en">${esc(a.nameEn)}</div>`:''}
+  <p>${esc(a.desc)}</p>
+  ${a.how?`<div class="how"><b>Como:</b> ${esc(a.how)}</div>`:''}
+  ${a.who?`<div class="how"><b>Com quem:</b> ${esc(a.who)}</div>`:''}
+  ${a.soft?`<div class="softmsg"><b>Atenção:</b> ${esc(a.soft)}</div>`:''}
+  <div class="meta">${a.percent!=null?a.percent.toFixed(1)+'% dos jogadores':''}</div>
+  <div class="links"><a href="${esc(a.wiki)}" target="_blank" rel="noopener">Pesquisar na wiki: ${esc(a.nameEn)}</a>
+  ${a.guide?`<a href="${esc(a.guide)}" target="_blank" rel="noopener">Guia relacionado</a>`:''}</div></div></li>`;
+
+function render(){
+  const got=D.list.filter(a=>a.achieved).length,tot=D.list.length;
+  $('title').textContent='Platina de '+D.game;
+  $('fill').style.width=(tot?got/tot*100:0)+'%';
+  $('n').textContent=got+' de '+tot+' conquistas';
+  $('sub').textContent=got===tot&&tot?'Platina garantida. Praise the Sun.':'Faltam '+(tot-got)+' para a platina.';
+  document.querySelectorAll('#games button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===game));
+  $('list').hidden=view!=='ach';$('items').hidden=view!=='items';$('soft').hidden=view!=='soft';
+  $('hide').hidden=view==='soft';$('sort').hidden=view!=='ach';$('q').hidden=view==='soft';
+  if(view==='ach')renderAch();else if(view==='items')renderItems();else renderSoft();
+}
+function renderAch(){
+  const q=$('q').value.toLowerCase();
+  $('list').innerHTML=D.areas.map((name,i)=>{
+    const all=D.list.filter(a=>a.area===i);if(!all.length)return'';
+    let v=all.filter(a=>(!onlyPending||!a.achieved)&&(a.name+a.nameEn+a.desc+a.how+a.who).toLowerCase().includes(q));
+    if(!v.length)return'';
+    if(easy)v=[...v].sort((x,y)=>(y.percent??0)-(x.percent??0));
+    const d=all.filter(a=>a.achieved).length;
+    const open=openState['a'+i]??(onlyPending||q?true:false);
+    return`<details data-k="a${i}" ${open?'open':''}><summary><span>${esc(name)}</span><small>${d}/${all.length}</small></summary><ul>${v.map(item).join('')}</ul></details>`;
+  }).join('')||'<p>Nada por aqui.</p>';
+  bindOpen('#list');
+}
+const TYPE={S:'Sorcery',P:'Pyromancy',M:'Miracle',R:'Anel',G:'Gesto',K:'Item-chave'};
+function renderItems(){
+  const q=$('q').value.toLowerCase();
+  const all=D.collection.map(l=>{const [t,n,a,src,note]=l.split('|');return{id:t+':'+n,t,n,a:+a,src,note}});
+  const total=all.filter(x=>x.t!=='K').length,done=all.filter(x=>x.t!=='K'&&checks[x.id]).length;
+  let html=`<p class="sub">Itens marcados por você: ${done} de ${total} (magias, anéis e gestos). As marcas ficam salvas só neste navegador.</p>`;
+  html+=D.itemAreas.map((name,i)=>{
+    const inA=all.filter(x=>x.a===i);if(!inA.length)return'';
+    const v=inA.filter(x=>(!onlyPending||!checks[x.id])&&(x.n+x.src+x.note+TYPE[x.t]).toLowerCase().includes(q));
+    if(!v.length)return'';
+    const d=inA.filter(x=>checks[x.id]).length;
+    const open=openState['i'+i]??(onlyPending||q?true:false);
+    return`<details data-k="i${i}" ${open?'open':''}><summary><span>${esc(name)}</span><small>${d}/${inA.length}</small></summary><div style="padding:0 14px">${v.map(x=>`
+      <label class="row ${checks[x.id]?'done':''}"><input type="checkbox" data-id="${esc(x.id)}" ${checks[x.id]?'checked':''}>
+      <span><span class="t">${TYPE[x.t]}</span><span class="n">${esc(x.n)}</span> · <span class="src">${esc(x.src)}</span>
+      ${x.note?`<div class="${x.note[0]==='!'?'miss':'src'}">${esc(x.note.replace(/^!/,x.note[0]==='!'?'Perdível: ':''))}</div>`:''}
+      <div class="links"><a href="${esc(D.wiki+'Special:Search?search='+encodeURIComponent(x.n))}" target="_blank" rel="noopener">Pesquisar na wiki</a></div></span></label>`).join('')}</div></details>`;
+  }).join('');
+  $('items').innerHTML=html;
+  bindOpen('#items');
+  document.querySelectorAll('#items input[type=checkbox]').forEach(c=>c.onchange=()=>{
+    if(c.checked)checks[c.dataset.id]=1;else delete checks[c.dataset.id];saveChecks();renderItems()});
+}
+function renderSoft(){
+  $('soft').innerHTML='<p class="sub">Situações que travam ou estragam uma jogada. Leia antes de avançar.</p>'+
+    D.softlocks.map(s=>`<div class="soft-card"><h2>${esc(s[0])}</h2><p>${esc(s[1])}</p></div>`).join('');
+}
+function bindOpen(sel){document.querySelectorAll(sel+' details').forEach(el=>el.ontoggle=()=>{openState[el.dataset.k]=el.open})}
+
+document.querySelectorAll('#games button').forEach(b=>b.onclick=()=>{
+  game=b.dataset.g;view='ach';try{checks=JSON.parse(localStorage.getItem(ckKey())||'{}')}catch(e){checks={}}load()});
+$('hide').onclick=e=>{onlyPending=!onlyPending;e.target.setAttribute('aria-pressed',onlyPending);render()};
+$('sort').onclick=e=>{easy=!easy;e.target.setAttribute('aria-pressed',easy);render()};
+$('q').oninput=render;$('refresh').onclick=load;
+load();setInterval(load,60000);
+</script>
 </body>
 </html>

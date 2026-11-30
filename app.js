@@ -8,7 +8,7 @@ const gen = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456
 
 /* ---------- Dados: Supabase (REST) ou localStorage ---------- */
 async function REM(m, t, q, b) {
-  const r = await fetch(`${C.url}/rest/v1/${t}${q ? '?' + q : ''}`, {
+  const r = await fetch(`${C.url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')}/rest/v1/${t}${q ? '?' + q : ''}`, {
     method: m, body: b ? JSON.stringify(b) : undefined,
     headers: { apikey: C.key, ...(C.key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + C.key }), 'Content-Type': 'application/json', Prefer: 'return=representation' }
   });
