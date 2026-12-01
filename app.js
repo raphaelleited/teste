@@ -92,8 +92,8 @@ thSel.value = localStorage.theme || 'escuro';
 root.dataset.theme = thSel.value;
 thSel.onchange = () => { localStorage.theme = thSel.value; root.dataset.theme = thSel.value; };
 function setNav(t) {
-  $('#nav').hidden = !ME; $('#usr').hidden = !ME;
-  document.querySelectorAll('#nav [data-a^=nav]').forEach(b => b.classList.toggle('on', b.dataset.a === 'nav:' + t));
+  $('#nav').hidden = !ME; $('#usr').hidden = !ME; $('.brand').classList.toggle('on', !!ME); closePop();
+  document.querySelectorAll('#nav [data-a^=nav],#pop [data-a^=nav]').forEach(b => b.classList.toggle('on', b.dataset.a === 'nav:' + t));
   if (ME) $('#usr').innerHTML = `<span class="mut">${esc(NOMES[ME.id] || '')}</span>${btn('sair', 'out', 'Sair', '', 'Sair da conta')}`;
 }
 
@@ -116,7 +116,16 @@ async function iniciar(j) { saveSes(norm(j)); await perfil(); await showCamp(); 
 
 /* ---------- Campanhas ---------- */
 async function loadMesas() { MESAS = await api('GET', 'mesas', 'order=created_at.desc'); }
-const emb = k => { const m = META[k]; return m.img ? `<img src="${m.img[0]}" alt="">` : `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.icon}</svg>`; };
+const emb = k => { const m = META[k]; return `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.icon}</svg>`; };
+const logoHTML = m => m.modo === 'mask' ? `<span class="lg mask" style="--m:url(${m.logo})" role="img" aria-label="${esc(m.nome)}"></span>` : `<img class="lg ${m.modo}" src="${m.logo}" alt="${esc(m.nome)}">`;
+const X_SVG = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M14 14l36 36M50 14L14 50"/></svg>';
+function aviso(titulo, texto) {
+  document.querySelector('.md')?.remove();
+  const d = document.createElement('div'); d.className = 'md';
+  d.innerHTML = `<div class="mb" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(titulo)}</h2><p class="mut">${esc(texto)}</p>${btn('mclose', 'x', 'Fechar', 'pri')}</div>`;
+  document.body.appendChild(d); d.querySelector('button').focus();
+}
+const closePop = () => { const p = $('#pop'); if (p) p.hidden = true; $('.brand')?.setAttribute('aria-expanded', 'false'); };
 const mcard = m => `<div class="card pc" data-a="mesa:${m.id}"><div class="emb">${emb(sisKey(m))}</div><div><b>${esc(m.nome)}</b><br><small>${esc(sysOfMesa(m).nome)}</small><br><small>Código ${m.code}</small></div></div>`;
 async function showCamp() {
   reset(); view = 'camp'; M = cur = null; setNav('camp');
@@ -135,7 +144,7 @@ function showCriar() {
   reset(); view = 'criar'; setNav('camp');
   app.innerHTML = `<div class="bar">${btn('camp', 'back', 'Voltar')}<h2>Nova campanha</h2></div>
   <input id="cn" placeholder="Nome da campanha" aria-label="Nome da campanha" value="${esc(cnome)}" style="max-width:420px">
-  <h3 style="margin:18px 0 12px">Escolha o sistema</h3><div class="syscards">${Object.keys(META).map(k => { const m = META[k]; return `<button class="sc" data-a="sis:${k}" style="--ft:${m.font}"><div class="sc-i">${m.img ? `<img class="big" src="${m.img[0]}" alt=""><div class="tk">${m.img.slice(1).map(s => `<img src="${s}" alt="">`).join('')}</div>` : emb(k)}</div><div class="sc-t">${m.nome}</div><p>${m.desc}</p></button>`; }).join('')}</div>`;
+  <h3 style="margin:18px 0 12px">Escolha o sistema</h3><div class="syscards">${Object.keys(META).map(k => { const m = META[k]; return `<button class="sc${m.bloq ? ' bloq' : ''}" data-a="${m.bloq ? 'dev' : 'sis'}:${k}" style="--ft:${m.font}"><div class="sc-i">${m.logo ? logoHTML(m) : emb(k)}${m.bloq ? `<span class="xx">${X_SVG}</span>` : ''}</div><div class="sc-t">${m.nome}</div><p>${m.desc}</p></button>`; }).join('')}</div>`;
 }
 async function criarMesa(sistema, nome) { await abrirMesa((await api('POST', 'mesas', '', { code: gen(), nome: nome || 'Nova campanha', sistema }))[0]); }
 
@@ -217,9 +226,9 @@ function fields(g, h) {
 }
 function head() {
   const d = cur.data, nv = S.centro ? '' : `<label class="fl"><small>Nível</small><input type="number" data-p="nivel" value="${d.nivel}"></label>`;
-  const vis = cur.mesa_id ? `<label class="fl"><small>Visibilidade</small>${sel('vis', d.vis || 'oculta', [['oculta', 'Oculta para outros jogadores'], ['visivel', 'Visível (somente leitura)'], ['editavel', 'Editável por outros jogadores']])}</label>` : '';
+  const vis = cur.mesa_id ? `<label class="fl"><small>Visibilidade</small>${sel('vis', d.vis || 'oculta', [['oculta', 'Oculta'], ['visivel', 'Somente leitura'], ['editavel', 'Editável']])}</label>` : '';
   return `<div class="card"><div class="head"><button class="av${d.avatar ? '' : ' empty'}" data-a="pick" aria-label="Escolher imagem do personagem">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : ico('user')}</button>
-  <div class="hm"><input class="name" data-p="@nome" value="${esc(cur.nome)}" aria-label="Nome do personagem" placeholder="Nome do personagem"><div class="meta">${fields(undefined, 1)}${nv}${vis}</div></div></div>
+  <div class="hm"><textarea class="name" rows="1" data-nl="1" data-p="@nome" aria-label="Nome do personagem" placeholder="Nome do personagem">\n${esc(cur.nome)}</textarea><div class="meta">${fields(undefined, 1)}${nv}${vis}</div></div></div>
   ${pickOpen ? `<div class="picker">${AV.map(([k, n]) => `<button class="${d.avatar == k ? 'on' : ''}" data-a="av:${k}"><img src="img/tokens/${k}.png" alt=""><small>${n}</small></button>`).join('')}<button data-a="av:">${ico('x')}<span>Sem imagem</span></button></div>` : ''}</div>`;
 }
 function dattrs() {
@@ -232,7 +241,7 @@ function wheel() {
   return `<div class="card"><h3>Atributos</h3><div class="wheel"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${P.map(p => p.join(',')).join(' ')}"/></svg>${A.map((a, i) => `<div class="at" style="left:${P[i][0]}%;top:${P[i][1]}%"><small>${esc(a.k)}</small><input type="number" data-p="atributos.${a.k}" value="${d.atributos[a.k]}" aria-label="${esc(a.k)}">${S.mod && S.showMod !== false ? `<b data-mod="${a.k}"></b>` : ''}</div>`).join('')}<div class="mid"><small>${esc(S.centro?.n || 'Nível')}</small><input type="number" data-p="${cp}" value="${getp(cp)}"></div></div></div>`;
 }
 function resources() {
-  return `<div class="card"><h3>Recursos</h3>${cur.data.recursos.map((r, i) => `<div class="res"><div class="rh"><input class="rn" data-p="recursos.${i}.n" value="${esc(r.n)}" aria-label="Nome do recurso"><span class="rv"><input type="number" data-p="recursos.${i}.v" value="${r.v}" aria-label="Valor atual">${'m' in r ? `<i class="sep">|</i>${r.auto ? `<b data-rm="${i}"></b><small>+</small><input class="adj" type="number" title="Ajuste manual do máximo" data-p="recursos.${i}.a" value="${r.a || 0}">` : `<input type="number" data-p="recursos.${i}.m" value="${r.m}" aria-label="Valor máximo">`}` : ''}</span><button class="ico" data-a="delrec:${i}" aria-label="Remover recurso">${ico('x')}</button></div>${'m' in r ? `<div data-cubes="${i}"></div>` : ''}</div>`).join('')}${btn('addrec', 'plus', 'Adicionar recurso')}</div>`;
+  return `<div class="card"><h3>Recursos</h3>${cur.data.recursos.map((r, i) => `<div class="res"><div class="rh"><textarea class="rn" rows="1" data-nl="1" data-p="recursos.${i}.n" aria-label="Nome do recurso">\n${esc(r.n)}</textarea><span class="rv"><input type="number" data-p="recursos.${i}.v" value="${r.v}" aria-label="Valor atual">${'m' in r ? `<i class="sep">|</i>${r.auto ? `<b data-rm="${i}"></b><small>+</small><input class="adj" type="number" title="Ajuste manual do máximo" data-p="recursos.${i}.a" value="${r.a || 0}">` : `<input type="number" data-p="recursos.${i}.m" value="${r.m}" aria-label="Valor máximo">`}` : ''}</span><button class="ico" data-a="delrec:${i}" aria-label="Remover recurso">${ico('x')}</button></div>${'m' in r ? `<div data-cubes="${i}"></div>` : ''}</div>`).join('')}${btn('addrec', 'plus', 'Adicionar recurso')}</div>`;
 }
 function ident() {
   const f = fields(), dv = (S.der || []).map((x, i) => `<span class="chip">${esc(x.n)} <b data-der="${i}"></b></span>`).join('');
@@ -249,26 +258,26 @@ function pericias() {
     if (S.pk == 'op2') return `<tr><td>${nm}</td><td>${sel(P + 't', p.t || 'd4', DICE)}</td><td><span class="tst" data-sk="${i}"></span></td></tr>`;
     return `<tr><td><input type="checkbox" data-p="${P}t" ${p.t ? 'checked' : ''}></td><td>${nm}</td><td><input type="number" class="sm" data-p="${P}b" value="${p.b || 0}"></td><td><b data-sk="${i}"></b></td></tr>`;
   }).join('');
-  return `<table><tr>${th}</tr>${rows}</table>${S.pk == 'op1' ? '<p><small>* Somente treinada. ✚ Penalidade de carga.</small></p>' : ''}`;
+  return `<div class="tw"><table><tr>${th}</tr>${rows}</table></div>${S.pk == 'op1' ? '<p><small>* Somente treinada. ✚ Penalidade de carga.</small></p>' : ''}`;
 }
 function listTab(l) {
   const d = cur.data;
   const cell = (c, i, it) => {
     const p = `${l.k}.${i}.${c.k}`, v = it[c.k] ?? c.v ?? '', st = `style="flex:1 1 ${c.w || 140}px"`;
     if (c.cub) return `<div class="rel" ${st}>${Array.from({ length: c.cub }, (_, k) => `<i class="${k < (+it[c.k] || 0) ? 'on' : ''}" data-a="rel:${l.k}:${i}:${k}" title="Nível ${k + 1}"></i>`).join('')}</div>`;
-    return c.o ? `<div ${st}>${sel(p, v, c.o)}</div>` : c.a ? `<textarea ${st} rows="2" data-p="${p}" placeholder="${esc(c.p)}">${esc(v)}</textarea>` : `<input ${st} data-p="${p}"${c.t ? ` type="${c.t}"` : ''} placeholder="${esc(c.p)}" title="${esc(c.p)}" value="${esc(v)}">`;
+    return c.o ? `<div ${st}>${sel(p, v, c.o)}</div>` : c.t ? `<input ${st} data-p="${p}" type="${c.t}" placeholder="${esc(c.p)}" title="${esc(c.p)}" value="${esc(v)}">` : `<textarea ${st} rows="${c.a ? 2 : 1}" data-p="${p}" placeholder="${esc(c.p)}" title="${esc(c.p)}">\n${esc(v)}</textarea>`;
   };
   return `<div class="fg">${fields(l.k)}</div>` + (d[l.k] ??= []).map((it, i) => `<div class="row w">${l.cols.map(c => cell(c, i, it)).join('')}${btn(`del:${l.k}:${i}`, 'x', '', 'ico', 'Remover')}</div>`).join('') + btn(`add:${l.k}`, 'plus', 'Adicionar');
 }
 function habs() {
   const d = cur.data;
-  return `<div class="tabs">${[['passiva', 'Passivas'], ['ativa', 'Ativas']].map(([t, n]) => `<button class="${sub === t ? 'on' : ''}" data-a="sub:${t}">${n}</button>`).join('')}</div>${d.habs.map((h, i) => h.tipo === sub ? `<div class="row col"><div class="row" style="margin:0"><input data-p="habs.${i}.n" placeholder="Nome da habilidade" value="${esc(h.n)}">${btn(`del:habs:${i}`, 'x', '', 'ico', 'Remover')}</div><textarea data-p="habs.${i}.d" rows="3" placeholder="Descrição, custo, alcance…">${esc(h.d)}</textarea></div>` : '').join('')}${btn('add:habs', 'plus', 'Adicionar habilidade')}`;
+  return `<div class="tabs">${[['passiva', 'Passivas'], ['ativa', 'Ativas']].map(([t, n]) => `<button class="${sub === t ? 'on' : ''}" data-a="sub:${t}">${n}</button>`).join('')}</div>${d.habs.map((h, i) => h.tipo === sub ? `<div class="row col"><div class="row" style="margin:0"><textarea rows="1" data-p="habs.${i}.n" placeholder="Nome da habilidade">\n${esc(h.n)}</textarea>${btn(`del:habs:${i}`, 'x', '', 'ico', 'Remover')}</div><textarea data-p="habs.${i}.d" rows="3" placeholder="Descrição, custo, alcance…">\n${esc(h.d)}</textarea></div>` : '').join('')}${btn('add:habs', 'plus', 'Adicionar habilidade')}`;
 }
 const TABS = () => [LS()[0], { k: 'pericias', n: 'Perícias' }, { k: 'habs', n: 'Habilidades' }, ...LS().slice(1), { k: 'info', n: 'Informações' }];
 function tabHTML() {
   if (tab === 'pericias') return pericias();
   if (tab === 'habs') return habs();
-  if (tab === 'info') return (S.info || DI).map(([k, n]) => `<h3>${n}</h3><textarea rows="${k === 'notas' ? 8 : 4}" data-p="info.${k}">${esc(cur.data.info[k])}</textarea>`).join('');
+  if (tab === 'info') return (S.info || DI).map(([k, n]) => `<h3>${n}</h3><textarea rows="${k === 'notas' ? 8 : 4}" data-p="info.${k}">\n${esc(cur.data.info[k])}</textarea>`).join('');
   return listTab(LS().find(l => l.k === tab) || LS()[0]);
 }
 function vinculo() {
@@ -282,7 +291,7 @@ function sheet() {
   app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}${cur.mesa_id ? `<span class="pill chip">${esc(mesaDe(cur)?.nome || 'Campanha')}</span>` : ''}${!canEdit(cur) ? '<span class="pill chip">Somente leitura</span>' : ''}<span style="flex:1"></span>${cur.owner === ME.id && cur.sistema !== 'custom' ? vinculo() : ''}${canCfg(cur) ? btn('excluir', 'trash', 'Excluir', 'danger') : ''}</div>${head()}
   <div class="sheet" id="sheet"><div>${S.dado ? dattrs() : wheel()}${resources()}${ident()}</div>
   <div class="card"><div class="tabs">${TABS().map(t => `<button class="${tab === t.k ? 'on' : ''}" data-a="tab:${t.k}">${t.n}</button>`).join('')}</div>${tabHTML()}</div></div>`;
-  calc(); perms();
+  calc(); perms(); growAll();
 }
 function perms() {
   const ro = !canEdit(cur);
@@ -315,6 +324,13 @@ function calc() {
   if (ch) dirty();
 }
 
+/* ---------- Caixas de texto que crescem e quebram a linha ---------- */
+const grow = t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };
+const growAll = () => app.querySelectorAll('.sheet textarea,.head textarea').forEach(grow);
+addEventListener('resize', growAll);
+document.fonts?.ready.then(growAll);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.nl) { e.preventDefault(); e.target.blur(); } });
+
 /* ---------- Edição e salvamento ---------- */
 function setp(p, v) {
   if (p === '@nome') { cur.nome = v; return; }
@@ -342,6 +358,7 @@ app.addEventListener('input', e => {
     return;
   }
   const p = t.dataset.p; if (!p || !cur) return;
+  if (t.tagName === 'TEXTAREA') grow(t);
   setp(p, t.type === 'checkbox' ? +t.checked : (t.type === 'number' || t.dataset.n) ? (+t.value || 0) : t.value);
   if (p === 'campos.classe') applyCls();
   calc(); dirty();
@@ -349,10 +366,14 @@ app.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.vazio .card, .join')) (e.target.closest('.vazio .card, .join, .vazio').querySelector('button.pri, button'))?.click(); });
 
 const openSheet = id => abrir((view === 'mesa' ? chars : CH).find(c => c.id === id), view === 'mesa' ? 'mesa' : 'pers');
+const mobile = () => matchMedia('(max-width:820px)').matches;
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-a]'); if (!b) return;
+  const b = e.target.closest('[data-a]');
+  if (!b) { if (!e.target.closest('#pop')) closePop(); return; }
+  if (b.classList.contains('brand') && ME && mobile()) { const p = $('#pop'), abre = p.hidden; p.hidden = !abre; b.setAttribute('aria-expanded', String(abre)); return; }
   if (b.tagName === 'A') e.preventDefault();
   const [a, x, y, z] = b.dataset.a.split(':');
+  closePop();
   if (cur && view === 'sheet' && !canEdit(cur) && ['add', 'del', 'addrec', 'delrec', 'cube', 'rel', 'av', 'pick'].includes(a)) return;
   try {
     /* conta */
@@ -365,6 +386,8 @@ document.addEventListener('click', async e => {
     else if (a === 'modo') showLogin(x);
     else if (a === 'sair') { fetch(`${BASE}/auth/v1/logout`, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + SES?.access_token } }).catch(() => {}); saveSes(null); showLogin(); }
     else if (!ME) return;
+    else if (a === 'dev') aviso('Em desenvolvimento', META[x].nome + ' ainda está em desenvolvimento e ficará disponível em breve. Por enquanto, crie campanhas de Ordem Paranormal II ou do sistema personalizado.');
+    else if (a === 'mclose') document.querySelector('.md')?.remove();
     /* navegação */
     else if (a === 'nav') { if (cur && view === 'sheet') { clearTimeout(sv); await save(); } newOpen = false; x === 'camp' ? await showCamp() : await showPers(); }
     else if (a === 'camp') await showCamp();
@@ -376,6 +399,7 @@ document.addEventListener('click', async e => {
     /* criar campanha */
     else if (a === 'sis') {
       cnome = $('#cn').value.trim();
+      if (META[x].bloq) return aviso('Em desenvolvimento', META[x].nome + ' ainda está em desenvolvimento.');
       if (x === 'custom') { draft = D0(); editId = null; showCustom(); } else await criarMesa(x, cnome);
     }
     else if (a === 'edsalvar') {
