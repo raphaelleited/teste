@@ -113,14 +113,17 @@ t20: {
   }
 };
 
-// Dados de apresentação de cada sistema na tela "Nova campanha"
+// Dados de apresentação de cada sistema na tela "Nova campanha". bloq: true = criação de campanha bloqueada por enquanto
 const META = {
   op1: { nome: "Ordem Paranormal", font: '"Special Elite", monospace', desc: "Investigação e horror. Agentes enfrentam o paranormal, com NEX, PE e Sanidade.",
+    logo: "img/logos/op1.png", modo: "mask", bloq: true,
     icon: '<circle cx="32" cy="32" r="26"/><path d="M9 32c6-10 14-15 23-15s17 5 23 15c-6 10-14 15-23 15S15 42 9 32z"/><circle cx="32" cy="32" r="6"/><path d="M32 4v6M32 54v6M4 32h4M56 32h4"/>' },
   t20: { nome: "Tormenta20", font: '"MedievalSharp", serif', desc: "Fantasia heroica. Aventureiros com atributos, perícias e pontos de mana.",
+    logo: "img/logos/t20.png", modo: "contain", bloq: true,
     icon: '<path d="M32 5l21 8v16c0 14-9 23-21 30C20 52 11 43 11 29V13z"/><path d="M32 16v30M24 24h16"/><path d="M29 46l3 5 3-5"/>' },
   op2: { nome: "Ordem Paranormal II", font: '"Uncial Antiqua", serif', desc: "Terror folclórico em Ballynyr. Dados por atributo e perícia, com seis personagens prontos.",
-    img: ["img/d20.png", "img/tokens/rowan.png", "img/tokens/muirenn.png", "img/tokens/sira.png"] },
+    logo: "img/logos/op2.png", modo: "mask",
+    icon: '<path d="M32 5l23 13v28L32 59 9 46V18z"/><path d="M32 17l12 21H20z"/>' },
   custom: { nome: "Sistema personalizado", font: '"Barlow Condensed", sans-serif', desc: "Monte o seu: atributos, recursos e perícias definidos por você, direto no site.",
     icon: '<path d="M8 16h48M8 32h48M8 48h48"/><circle cx="22" cy="16" r="5"/><circle cx="42" cy="32" r="5"/><circle cx="30" cy="48" r="5"/>' }
 };
