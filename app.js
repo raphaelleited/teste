@@ -45,7 +45,7 @@ async function api(m, t, q, b, merge) {
 
 /* ---------- Estado ---------- */
 let M, S, MOD, PER, MESAS = [], NOMES = {}, CH = [], chars = [], LIVRES = [], cur, view = 'login', from = 'camp';
-let tab = 'itens', sub = 'passiva', timer, sv, lastEdit = 0, pickOpen = false, newOpen = false, np = {}, draft, cnome = '', editId = null;
+let mtab = 'principal', tab = 'itens', sub = 'passiva', timer, sv, lastEdit = 0, pickOpen = false, newOpen = false, np = {}, draft, cnome = '', editId = null;
 let PEND = (new URLSearchParams(location.search).get('m') || '').toUpperCase();
 const stop = () => clearInterval(timer);
 const VIS = { oculta: 'Oculta', visivel: 'Visível', editavel: 'Editável' };
@@ -175,10 +175,11 @@ function validar(d) {
 /* ---------- Campanha aberta ---------- */
 async function loadChars() { chars = await api('GET', 'personagens', 'mesa_id=eq.' + M.id + '&order=created_at.asc'); }
 async function abrirMesa(m) {
+  if (typeof G !== 'undefined') { await G.flush(); if (!M || M.id !== m.id) { mtab = 'principal'; G.reset(); } }
   await loadMesas(); M = MESAS.find(x => x.id === m.id) || m; useSys(sysOfMesa(M)); newOpen = false; setNav('camp');
   history.replaceState(null, '', '?m=' + M.code);
   await loadPerfis(); await loadChars(); drawMesa();
-  stop(); timer = setInterval(async () => { try { await loadChars(); if (view === 'mesa') drawMesa(); else if (view === 'sheet' && from === 'mesa') syncCur(); } catch (e) {} }, 4000);
+  stop(); timer = setInterval(async () => { try { await loadChars(); if (view === 'mesa') { if (mtab === 'principal') drawMesa(); else if (mtab === 'jogadores') G.show('jogadores'); } else if (view === 'sheet' && from === 'mesa') syncCur(); } catch (e) {} }, 4000);
 }
 function card(c, ctx) {
   const d = c.data, s = sysOf(c), m = mesaDe(c);
@@ -190,13 +191,18 @@ function card(c, ctx) {
 function drawMesa() {
   root.dataset.cls = ''; app.classList.remove('ro'); view = 'mesa'; useSys(sysOfMesa(M));
   const gm = M.owner === ME.id, own = chars.filter(c => c.owner === ME.id), oth = chars.filter(c => c.owner !== ME.id);
+  const MT = [['principal', 'Principal'], ['jogadores', 'Jogadores'], ...(gm ? [['combate', 'Combate'], ['missoes', 'Missões']] : [])];
+  if (!MT.some(t => t[0] === mtab)) mtab = 'principal';
   const sec = (t, l) => l.length ? `<h3 style="margin:22px 0 10px">${t}</h3><div class="cards">${l.map(c => card(c, 'mesa')).join('')}</div>` : '';
   const novo = `<div class="card"><h3>Novo personagem</h3><div class="picker" style="border:0;padding:0;margin:0"><button data-a="nova:">${ico('plus')}<span>Em branco</span></button>${(S.prontos || []).map(p => `<button data-a="nova:${p.id}"><img src="img/tokens/${p.avatar}.png" alt=""><span>${esc(p.nome)}</span><small>${esc(p.classe)}</small></button>`).join('')}</div>
   ${LIVRES.length ? `<h3 style="margin:18px 0 10px">Da minha conta</h3><div class="picker" style="border:0;padding:0;margin:0">${LIVRES.map(c => `<button data-a="vinc:${c.id}">${c.data.avatar ? `<img src="img/tokens/${esc(c.data.avatar)}.png" alt="">` : ico('user')}<span>${esc(c.nome)}</span></button>`).join('')}</div>` : ''}</div>`;
   app.innerHTML = `<div class="bar">${btn('camp', 'back', 'Campanhas')}<h2>${esc(M.nome)}</h2><small>${esc(S.nome)}</small>
   <button class="pill" data-a="copiar" title="Copiar link de convite">${ico('copy')}<span>Código ${M.code}</span></button>
-  <span style="flex:1"></span>${gm && S.custom && !chars.length ? btn('editsys', 'edit', 'Editar sistema') : ''}${gm ? btn('delmesa', 'trash', 'Excluir campanha', 'danger') : ''}${btn('novo', 'plus', 'Novo personagem', 'pri')}</div>${newOpen ? novo : ''}
-  ${sec(gm ? 'Fichas do mestre' : 'Minhas fichas', own)}${sec(gm ? 'Fichas dos jogadores' : 'Outras fichas da campanha', oth)}${chars.length ? '' : '<p class="mut">Nenhum personagem ainda. Crie o primeiro com o botão acima.</p>'}`;
+  <span style="flex:1"></span>${gm && S.custom && !chars.length ? btn('editsys', 'edit', 'Editar sistema') : ''}${gm ? btn('delmesa', 'trash', 'Excluir campanha', 'danger') : ''}${mtab === 'principal' ? btn('novo', 'plus', 'Novo personagem', 'pri') : ''}</div>
+  <div class="tabs mt">${MT.map(([k, n]) => `<button class="${k === mtab ? 'on' : ''}" data-a="mtab:${k}">${n}</button>`).join('')}</div>
+  ${mtab === 'principal' ? `${newOpen ? novo : ''}
+  ${sec(gm ? 'Fichas do mestre' : 'Minhas fichas', own)}${sec(gm ? 'Fichas dos jogadores' : 'Outras fichas da campanha', oth)}${chars.length ? '' : '<p class="mut">Nenhum personagem ainda. Crie o primeiro com o botão acima.</p>'}` : '<div id="gz" class="gz"></div>'}`;
+  if (mtab !== 'principal') G.show(mtab);
 }
 async function novoPersonagem(pid, key, mesa) {
   useSys(mesa ? sysOfMesa(mesa) : SYSTEMS[key]);
@@ -389,8 +395,9 @@ document.addEventListener('click', async e => {
     else if (a === 'dev') aviso('Em desenvolvimento', META[x].nome + ' ainda está em desenvolvimento e ficará disponível em breve. Por enquanto, crie campanhas de Ordem Paranormal II ou do sistema personalizado.');
     else if (a === 'mclose') document.querySelector('.md')?.remove();
     /* navegação */
-    else if (a === 'nav') { if (cur && view === 'sheet') { clearTimeout(sv); await save(); } newOpen = false; x === 'camp' ? await showCamp() : await showPers(); }
-    else if (a === 'camp') await showCamp();
+    else if (a === 'nav') { if (typeof G !== 'undefined') await G.flush(); if (cur && view === 'sheet') { clearTimeout(sv); await save(); } newOpen = false; x === 'camp' ? await showCamp() : await showPers(); }
+    else if (a === 'mtab') { if (typeof G !== 'undefined') await G.flush(); mtab = x; newOpen = false; drawMesa(); }
+    else if (a === 'camp') { if (typeof G !== 'undefined') await G.flush(); await showCamp(); }
     else if (a === 'criar') { cnome = ''; showCriar(); }
     else if (a === 'criarback') showCriar();
     else if (a === 'mesa') await abrirMesa(MESAS.find(m => m.id === x));

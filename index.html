@@ -131,6 +131,35 @@ body{overflow-x:hidden}.sheet>*,.head>*,.row>*{min-width:0}
 .chips button.on{border-color:var(--ac);color:var(--ac)}
 .row .sm{width:84px;flex:none}
 
+/* campanha: abas, jogadores, combate e missões */
+.tabs.mt{margin-top:-4px}
+.gz textarea{overflow:hidden;resize:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.gz .bar input.nm{flex:1 1 200px;min-width:0;max-width:420px;margin:0;font:400 1.35rem var(--f-t)}
+.gst{font-size:12.5px;color:var(--mut)}.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0}
+.jg{display:flex;gap:12px;align-items:flex-start}.jav{width:42px;height:42px;flex:none;border:1.5px solid var(--ac);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font:600 1.2rem var(--f-b);color:var(--ac)}
+.cbc{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.big{font:400 1.7rem/1.2 var(--f-t);overflow-wrap:anywhere}
+.pt{display:grid;grid-template-columns:34px minmax(110px,1.3fr) 84px 200px minmax(120px,2fr) auto;gap:8px 10px;align-items:start;padding:10px;border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:8px;background:var(--card);margin-bottom:8px}
+.pt>*{min-width:0}.pt input,.pt textarea{margin:0}.pt small{display:block}
+.pt.atual{border-color:var(--ac);border-left-color:var(--ac)}.pt.fora{opacity:.55}
+.pn{font:600 1.15rem var(--f-b);color:var(--mut);text-align:center;padding-top:20px}
+.pv{display:flex;gap:4px;align-items:center}.pv input{width:100%;min-width:0;text-align:center;padding:7px 4px}.pb{display:flex;gap:8px;align-items:center;padding-top:18px}
+.gm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start}
+.mapa{position:relative;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none}
+.mapa img{display:block;width:100%;height:auto;pointer-events:none}
+.mapa.vazio{aspect-ratio:16/10;width:100%;min-height:0;min-width:0;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:40px 40px;display:flex;align-items:flex-end;justify-content:flex-start;text-align:left;padding:10px 12px;font-size:12.5px}
+.mapa.add{cursor:crosshair;outline:2px dashed var(--ac);outline-offset:-2px}
+.pino{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;padding:0;background:var(--card);color:var(--fg);border:2px solid var(--ac);font:700 13px var(--f-b);touch-action:none;cursor:grab;z-index:1}
+.pino.sel{background:var(--ac);color:var(--acfg);z-index:2}.pino.st-concluida{opacity:.55;border-style:dashed}.pino.st-andamento{border-width:4px}
+.fluxo{overflow:auto;border:1px solid var(--bd);border-radius:8px;background:var(--bg);height:460px;max-height:70vh}
+.fcv{position:relative}.fcv svg{position:absolute;left:0;top:0;color:var(--mut);pointer-events:none}
+.no{position:absolute;width:190px;height:60px;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;gap:8px;align-items:center}
+.no.sel,.li.sel{border-color:var(--ac)}.no .nbody{min-width:0;flex:1}.no .nn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}.st-andamento .sd{background:var(--ac);border-color:var(--ac)}.st-concluida .sd{background:var(--mut)}
+.no.st-concluida{opacity:.7}.no.st-andamento{border-color:var(--ac)}
+.li{display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;text-align:left;margin-bottom:6px;padding:8px 10px}.li .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn2{width:20px;height:20px;border:1.5px solid var(--ac);border-radius:50%;font:700 11px/17px var(--f-b);text-align:center;flex:none}
+.ax{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}.ax input[type=checkbox]{width:auto;margin:9px 0 0}.ax textarea{margin:0;flex:1;min-width:0}.an2{width:18px;color:var(--mut);padding-top:7px;text-align:center;flex:none}.ax.ok textarea{text-decoration:line-through;color:var(--mut)}
+
 @media(max-width:820px){
   header{grid-template-columns:auto 1fr;padding:8px 12px;gap:8px}
   .brand span{display:none}.brand svg{height:34px}
@@ -152,6 +181,9 @@ body{overflow-x:hidden}.sheet>*,.head>*,.row>*{min-width:0}
   .da{gap:10px}.dg img{width:76px;height:76px}.dg .sh{width:52px;height:52px}.an{font-size:1.8rem}
   .tabs button{padding:9px 10px}
   td,th{padding:5px 3px}.esp{width:100px}
+  .gm{grid-template-columns:minmax(0,1fr)}.fluxo{height:380px}
+  .pt{grid-template-columns:30px minmax(0,1fr) 74px;gap:6px 8px;padding:8px}.pn{padding-top:20px}.ppv{grid-column:2/-1}.pnt{grid-column:1/-1}.pb{grid-column:1/-1;justify-content:space-between;padding-top:0}
+  .gz .bar input.nm{flex:1 1 100%;max-width:none}.cbc{gap:12px}
   .mb{padding:18px}
 }
 </style>
@@ -168,8 +200,10 @@ body{overflow-x:hidden}.sheet>*,.head>*,.row>*{min-width:0}
 </header>
 <div id="pop" role="menu" hidden><button data-a="nav:camp" role="menuitem">Campanhas</button><button data-a="nav:pers" role="menuitem">Personagens</button></div>
 <main id="app"></main>
-<script src="config.js?v=7"></script>
-<script src="systems.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="systems.js?v=8"></script>
+<script src="missoes.js?v=8"></script>
+<script src="gestao.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
