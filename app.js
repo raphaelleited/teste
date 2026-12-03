@@ -92,6 +92,7 @@ thSel.value = localStorage.theme || 'escuro';
 root.dataset.theme = thSel.value;
 thSel.onchange = () => { localStorage.theme = thSel.value; root.dataset.theme = thSel.value; };
 function setNav(t) {
+  document.querySelector('main')?.classList.remove('wide');
   $('#nav').hidden = !ME; $('#usr').hidden = !ME; $('.brand').classList.toggle('on', !!ME); closePop();
   document.querySelectorAll('#nav [data-a^=nav],#pop [data-a^=nav]').forEach(b => b.classList.toggle('on', b.dataset.a === 'nav:' + t));
   if (ME) $('#usr').innerHTML = `<span class="mut">${esc(NOMES[ME.id] || '')}</span>${btn('sair', 'out', 'Sair', '', 'Sair da conta')}`;
@@ -179,7 +180,7 @@ async function abrirMesa(m) {
   await loadMesas(); M = MESAS.find(x => x.id === m.id) || m; useSys(sysOfMesa(M)); newOpen = false; setNav('camp');
   history.replaceState(null, '', '?m=' + M.code);
   await loadPerfis(); await loadChars(); drawMesa();
-  stop(); timer = setInterval(async () => { try { await loadChars(); if (view === 'mesa') { if (mtab === 'principal') drawMesa(); else if (mtab === 'jogadores') G.show('jogadores'); } else if (view === 'sheet' && from === 'mesa') syncCur(); } catch (e) {} }, 4000);
+  stop(); timer = setInterval(async () => { try { await loadChars(); if (view === 'mesa') { if (mtab === 'principal') drawMesa(); else if (mtab === 'jogadores') G.show('jogadores'); else G.tick(); } else if (view === 'sheet' && from === 'mesa') syncCur(); } catch (e) {} }, 4000);
 }
 function card(c, ctx) {
   const d = c.data, s = sysOf(c), m = mesaDe(c);
@@ -202,6 +203,7 @@ function drawMesa() {
   <div class="tabs mt">${MT.map(([k, n]) => `<button class="${k === mtab ? 'on' : ''}" data-a="mtab:${k}">${n}</button>`).join('')}</div>
   ${mtab === 'principal' ? `${newOpen ? novo : ''}
   ${sec(gm ? 'Fichas do mestre' : 'Minhas fichas', own)}${sec(gm ? 'Fichas dos jogadores' : 'Outras fichas da campanha', oth)}${chars.length ? '' : '<p class="mut">Nenhum personagem ainda. Crie o primeiro com o botão acima.</p>'}` : '<div id="gz" class="gz"></div>'}`;
+  document.querySelector('main').classList.remove('wide');
   if (mtab !== 'principal') G.show(mtab);
 }
 async function novoPersonagem(pid, key, mesa) {
@@ -291,7 +293,7 @@ function vinculo() {
   const el = MESAS.filter(m => sisKey(m) === cur.sistema);
   return el.length ? `<select id="cs" aria-label="Campanha" style="width:auto;margin:0">${el.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select>${btn('vinc2', 'link', 'Adicionar à campanha', 'pri')}` : '';
 }
-function abrir(c, f) { cur = c; from = f; view = 'sheet'; tab = 'itens'; pickOpen = false; useSys(sysOf(c)); sheet(); }
+function abrir(c, f) { document.querySelector('main').classList.remove('wide'); cur = c; from = f; view = 'sheet'; tab = 'itens'; pickOpen = false; useSys(sysOf(c)); sheet(); }
 function sheet() {
   applyCls();
   app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}${cur.mesa_id ? `<span class="pill chip">${esc(mesaDe(cur)?.nome || 'Campanha')}</span>` : ''}${!canEdit(cur) ? '<span class="pill chip">Somente leitura</span>' : ''}<span style="flex:1"></span>${cur.owner === ME.id && cur.sistema !== 'custom' ? vinculo() : ''}${canCfg(cur) ? btn('excluir', 'trash', 'Excluir', 'danger') : ''}</div>${head()}

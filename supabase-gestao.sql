@@ -43,3 +43,21 @@ create policy membros_ler on public.membros for select to authenticated
 -- 4) Permissoes
 revoke all on public.missoes, public.combates from anon;
 grant select, insert, update, delete on public.missoes, public.combates to authenticated;
+
+-- 5) Mapas da missao (varios por missao; a cena escolhe qual mostrar)
+create table if not exists public.missao_mapas (
+  id uuid primary key default gen_random_uuid(),
+  missao_id uuid not null references public.missoes(id) on delete cascade,
+  nome text not null default 'Mapa',
+  src text not null,                           -- URL (missao pronta) ou imagem comprimida
+  ar numeric,                                  -- proporcao largura/altura
+  created_at timestamptz default now()
+);
+create index if not exists missao_mapas_missao on public.missao_mapas (missao_id);
+alter table public.missao_mapas enable row level security;
+drop policy if exists missao_mapas_mestre on public.missao_mapas;
+create policy missao_mapas_mestre on public.missao_mapas for all to authenticated
+  using (exists (select 1 from public.missoes m where m.id = missao_id and public.sou_mestre(m.mesa_id)))
+  with check (exists (select 1 from public.missoes m where m.id = missao_id and public.sou_mestre(m.mesa_id)));
+revoke all on public.missao_mapas from anon;
+grant select, insert, update, delete on public.missao_mapas to authenticated;
