@@ -95,7 +95,7 @@ function setNav(t) {
   document.querySelector('main')?.classList.remove('wide');
   $('#nav').hidden = !ME; $('#usr').hidden = !ME; $('.brand').classList.toggle('on', !!ME); closePop();
   document.querySelectorAll('#nav [data-a^=nav],#pop [data-a^=nav]').forEach(b => b.classList.toggle('on', b.dataset.a === 'nav:' + t));
-  if (ME) $('#usr').innerHTML = `<span class="mut">${esc(NOMES[ME.id] || '')}</span>${btn('sair', 'out', 'Sair', '', 'Sair da conta')}`;
+  if (ME) $('#usr').innerHTML = `<button class="usrb" data-a="pf:open:me" aria-label="Meu perfil" title="Meu perfil">${avHTML(ME.id, 'avs')}<span>${esc(NOMES[ME.id] || '')}</span></button>${btn('sair', 'out', 'Sair', '', 'Sair da conta')}`;
 }
 
 /* ---------- Entrada ---------- */
@@ -112,7 +112,10 @@ async function perfil() {
   ME = SES.user; await loadPerfis();
   if (!NOMES[ME.id]) { const nome = ME.nome || ME.email.split('@')[0]; await api('POST', 'perfis', '', { id: ME.id, nome }, true); NOMES[ME.id] = nome; }
 }
-async function loadPerfis() { NOMES = Object.fromEntries((await api('GET', 'perfis', 'select=*')).map(p => [p.id, p.nome])); }
+async function loadPerfis() {
+  NOMES = Object.fromEntries((await api('GET', 'perfis', 'select=*')).map(p => [p.id, p.nome]));
+  try { PX = Object.fromEntries((await api('GET', 'perfis_ext', 'select=id,avatar_url,cor')).map(p => [p.id, p])); } catch (e) { PX = {}; }
+}
 async function iniciar(j) { saveSes(norm(j)); await perfil(); await showCamp(); }
 
 /* ---------- Campanhas ---------- */

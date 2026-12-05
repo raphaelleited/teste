@@ -75,7 +75,7 @@ async function jogadoresHTML() {
   return `<div class="cards">${ids.map(id => {
     const nome = NOMES[id] || 'Jogador', fs = chars.filter(c => c.owner === id);
     const tag = [id === M.owner ? 'Mestre' : 'Jogador', id === ME.id ? 'você' : null].filter(Boolean).join(' · ');
-    return `<div class="card jg" style="margin:0"><div class="jav" aria-hidden="true">${esc(nome.trim().charAt(0).toUpperCase())}</div><div style="min-width:0;flex:1"><b>${esc(nome)}</b><br><small>${tag} · ${fs.length} ${fs.length === 1 ? 'ficha' : 'fichas'}</small>
+    return `<div class="card jg" style="margin:0">${avHTML(id, 'avm')}<div style="min-width:0;flex:1"><button class="lnk" data-a="pf:open:${id}"><b>${esc(nome)}</b></button><br><small>${tag} · ${fs.length} ${fs.length === 1 ? 'ficha' : 'fichas'}</small>
     ${fs.length ? `<div class="chips" style="margin-top:8px">${fs.map(c => `<button class="chip" data-a="ver:${c.id}">${esc(c.nome)}</button>`).join('')}</div>` : ''}</div></div>`;
   }).join('')}</div><p class="mut" style="margin-top:14px">${ids.length} ${ids.length === 1 ? 'pessoa' : 'pessoas'} nesta campanha. Para convidar mais gente, use o código no topo da página.</p>`;
 }

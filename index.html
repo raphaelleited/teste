@@ -210,6 +210,21 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
   .gz .bar input.nm{flex:1 1 100%;max-width:none}.cbc{gap:12px}
   .mb{padding:18px}
 }
+
+/* perfis */
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;object-fit:cover;background:var(--card);border:2px solid var(--pc,var(--ac));color:var(--pc,var(--ac));font:600 1rem var(--f-b);width:40px;height:40px;overflow:hidden}
+.av.avs{width:28px;height:28px;font-size:.85rem;border-width:1.5px}.av.avm{width:46px;height:46px;font-size:1.2rem}.av.avl{width:112px;height:112px;font-size:2.6rem;border-width:4px;border-color:var(--bg);box-shadow:0 0 0 2px var(--pc,var(--ac))}
+.usrb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 6px;border-radius:99px;font:inherit;color:var(--mut)}.usrb:hover{color:var(--fg)}.usrb span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--fg);text-align:left}.lnk:hover{color:var(--ac)}
+.prf{max-width:920px}.pbn{height:clamp(110px,22vw,210px);border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--card));overflow:hidden;opacity:.95}.pbn img{width:100%;height:100%;object-fit:cover;display:block}
+.phd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:-56px 16px 14px;position:relative}.pnm2{flex:1 1 180px;min-width:0;padding-bottom:6px}.pnm2 h2{margin:0;overflow-wrap:anywhere}.pact{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+.pbio{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;line-height:1.5}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}.pgrid .card{margin:0}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stt b{display:block;font:400 1.8rem var(--f-t);color:var(--ac)}.stt small{color:var(--mut)}
+.sbar{display:grid;grid-template-columns:minmax(80px,1fr) 2fr auto;gap:8px;align-items:center;margin-bottom:6px}.sbar i{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;display:block}.sbar u{display:block;height:100%;background:var(--ac)}
+.pp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.pl{display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px;font:inherit;color:var(--fg);min-width:0}.pl:hover{color:var(--ac)}.pl span{overflow:hidden;text-overflow:ellipsis}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--bd)}.sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.prf .cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 </style>
 </head>
 <body>
@@ -222,12 +237,13 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
 <option value="dracula">Dracula</option><option value="nord">Nord</option><option value="solarized">Solarized</option>
 </select></div>
 </header>
-<div id="pop" role="menu" hidden><button data-a="nav:camp" role="menuitem">Campanhas</button><button data-a="nav:pers" role="menuitem">Personagens</button></div>
+<div id="pop" role="menu" hidden><button data-a="nav:camp" role="menuitem">Campanhas</button><button data-a="nav:pers" role="menuitem">Personagens</button><button data-a="pf:open:me" role="menuitem">Meu perfil</button></div>
 <main id="app"></main>
-<script src="config.js?v=9"></script>
-<script src="systems.js?v=9"></script>
-<script src="missoes.js?v=9"></script>
-<script src="gestao.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="systems.js?v=10"></script>
+<script src="missoes.js?v=10"></script>
+<script src="gestao.js?v=10"></script>
+<script src="perfil.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
