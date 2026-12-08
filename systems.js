@@ -70,7 +70,7 @@ const opAuto = (k, d) => {
 
 const SYSTEMS = {
   op1: {
-    nome: "Ordem Paranormal RPG", pk: "op1", base: 0, init: { nex: 5 }, centro: { p: "campos.nex", n: "NEX %" }, auto: opAuto,
+    nome: "Ordem Paranormal RPG", pk: "op1", arte: true, base: 0, init: { nex: 5 }, centro: { p: "campos.nex", n: "NEX %" }, auto: opAuto,
     atributos: ["AGI", "INT", "VIG", "PRE", "FOR"].map(k => ({ k })),
     recursos: [{ n: "PV", v: 0, m: 0, auto: "pv", a: 0 }, { n: "PE", v: 0, m: 0, auto: "pe", a: 0 }, { n: "SAN", v: 0, m: 0, auto: "san", a: 0 }],
     campos: [
@@ -116,7 +116,7 @@ t20: {
 // Dados de apresentação de cada sistema na tela "Nova campanha". bloq: true = criação de campanha bloqueada por enquanto
 const META = {
   op1: { nome: "Ordem Paranormal", font: '"Special Elite", monospace', desc: "Investigação e horror. Agentes enfrentam o paranormal, com NEX, PE e Sanidade.",
-    logo: "img/logos/op1.png", modo: "mask", bloq: true,
+    logo: "img/logos/op1.png", modo: "mask",
     icon: '<circle cx="32" cy="32" r="26"/><path d="M9 32c6-10 14-15 23-15s17 5 23 15c-6 10-14 15-23 15S15 42 9 32z"/><circle cx="32" cy="32" r="6"/><path d="M32 4v6M32 54v6M4 32h4M56 32h4"/>' },
   t20: { nome: "Tormenta20", font: '"MedievalSharp", serif', desc: "Fantasia heroica. Aventureiros com atributos, perícias e pontos de mana.",
     logo: "img/logos/t20.png", modo: "contain", bloq: true,

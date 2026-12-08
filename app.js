@@ -246,7 +246,14 @@ function dattrs() {
   const d = cur.data;
   return `<div class="card"><h3>Atributos</h3>${S.atributos.map(a => { const v = d.atributos[a.k]; return `<div class="da"><div class="dg" data-die="${a.k}"><img src="img/${v}.png" alt="">${shape(v)}<select data-p="atributos.${a.k}" aria-label="Dado de ${esc(a.k)}">${DICE.map(x => `<option${x == v ? ' selected' : ''}>${x}</option>`).join('')}</select></div><span class="an">${esc(a.k)}</span></div>`; }).join('')}</div>`;
 }
+/* posições (% da imagem 960x968) do campo de cada atributo dentro dos hexágonos da arte de OP */
+const ARTE = { AGI: [49.6, 16.5], FOR: [18.5, 36.9], INT: [80.8, 36.9], PRE: [27.5, 74.9], VIG: [71.8, 74.9], centro: [49.7, 62] };
+function wheelArte() {
+  const d = cur.data, A = S.atributos, cp = S.centro?.p || 'nivel';
+  return `<div class="card"><h3>Atributos</h3><div class="wheel arte"><div class="wa" aria-hidden="true"></div>${A.map(a => { const p = ARTE[a.k] || [50, 50]; return `<div class="ai" style="left:${p[0]}%;top:${p[1]}%"><input type="number" data-p="atributos.${a.k}" value="${d.atributos[a.k]}" aria-label="${esc(a.k)}"></div>`; }).join('')}<div class="ai ac" style="left:${ARTE.centro[0]}%;top:${ARTE.centro[1]}%"><small>${esc(S.centro?.n || 'Nível')}</small><input type="number" data-p="${cp}" value="${getp(cp)}" aria-label="${esc(S.centro?.n || 'Nível')}"></div></div></div>`;
+}
 function wheel() {
+  if (S.arte) return wheelArte();
   const d = cur.data, A = S.atributos, n = A.length, cp = S.centro?.p || 'nivel';
   const P = A.map((a, i) => { const g = i / n * 2 * Math.PI - Math.PI / 2; return [50 + 37 * Math.cos(g), 50 + 37 * Math.sin(g)]; });
   return `<div class="card"><h3>Atributos</h3><div class="wheel"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${P.map(p => p.join(',')).join(' ')}"/></svg>${A.map((a, i) => `<div class="at" style="left:${P[i][0]}%;top:${P[i][1]}%"><small>${esc(a.k)}</small><input type="number" data-p="atributos.${a.k}" value="${d.atributos[a.k]}" aria-label="${esc(a.k)}">${S.mod && S.showMod !== false ? `<b data-mod="${a.k}"></b>` : ''}</div>`).join('')}<div class="mid"><small>${esc(S.centro?.n || 'Nível')}</small><input type="number" data-p="${cp}" value="${getp(cp)}"></div></div></div>`;

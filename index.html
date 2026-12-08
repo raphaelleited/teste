@@ -73,6 +73,13 @@ button.danger{color:var(--dg)}button.ico{padding:6px}
 .at input,.mid input{width:78%;text-align:center;border:0;background:transparent;margin:0;padding:0;font:700 1.3rem var(--f-b);-moz-appearance:textfield}
 .at input::-webkit-outer-spin-button,.at input::-webkit-inner-spin-button,.mid input::-webkit-outer-spin-button,.mid input::-webkit-inner-spin-button{-webkit-appearance:none}
 .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24%;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:6px 0}
+.wheel.arte{aspect-ratio:960/968;max-width:480px;container-type:inline-size}
+.wheel.arte .wa{position:absolute;inset:0;background:var(--fg);-webkit-mask:url(img/atributos-op.png) center/100% 100% no-repeat;mask:url(img/atributos-op.png) center/100% 100% no-repeat}
+.wheel.arte .ai{position:absolute;transform:translate(-50%,-50%);width:17%;text-align:center}
+.wheel.arte .ai input{width:100%;text-align:center;background:transparent;border:0;border-bottom:2px solid var(--ac);border-radius:0;margin:0;padding:0 0 2px;color:var(--fg);font:700 clamp(1.1rem,6.4cqw,2.1rem) var(--f-b);-moz-appearance:textfield}
+.wheel.arte .ai input::-webkit-outer-spin-button,.wheel.arte .ai input::-webkit-inner-spin-button{-webkit-appearance:none}
+.wheel.arte .ai.ac{width:22%}.wheel.arte .ai.ac small{display:block;color:var(--bg);font-weight:700;letter-spacing:.06em;font-size:clamp(.6rem,2.6cqw,.8rem)}
+.wheel.arte .ai.ac input{color:var(--bg);border-bottom-color:var(--bg)}
 /* recursos em cubinhos */
 .res{margin-bottom:16px}.rh{display:flex;align-items:center;gap:8px}
 .rh input{background:transparent;border:0;border-bottom:1px solid transparent;border-radius:0;margin:0;padding:2px 0}
@@ -239,11 +246,11 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
 </header>
 <div id="pop" role="menu" hidden><button data-a="nav:camp" role="menuitem">Campanhas</button><button data-a="nav:pers" role="menuitem">Personagens</button><button data-a="pf:open:me" role="menuitem">Meu perfil</button></div>
 <main id="app"></main>
-<script src="config.js?v=10"></script>
-<script src="systems.js?v=10"></script>
-<script src="missoes.js?v=10"></script>
-<script src="gestao.js?v=10"></script>
-<script src="perfil.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="systems.js?v=11"></script>
+<script src="missoes.js?v=11"></script>
+<script src="gestao.js?v=11"></script>
+<script src="perfil.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
