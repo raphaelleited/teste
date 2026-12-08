@@ -68,10 +68,11 @@ const opStep = d => {
 };
 const opAuto = (k, d) => {
   const c = d.campos || {}, A = d.atributos, s = opStep(d);
-  if ((c.modo || "nex") == "sobrev") return k == "pv" ? 8 + A.VIG + s * 2 : k == "pe" ? 2 + A.PRE + s : 8 + s * 2;
+  const ef = typeof opEf == "function" ? opEf(d)[k] || 0 : 0;
+  if ((c.modo || "nex") == "sobrev") return (k == "pv" ? 8 + A.VIG + s * 2 : k == "pe" ? 2 + A.PRE + s : 8 + s * 2) + ef;
   const cl = OP_CL[(c.classe || "").trim().toLowerCase()];
   if (!cl) return null;
-  return k == "pv" ? cl[0] + A.VIG + s * (cl[1] + A.VIG) : k == "pe" ? cl[2] + A.PRE + s * (cl[3] + A.PRE) : cl[4] + s * cl[5];
+  return (k == "pv" ? cl[0] + A.VIG + s * (cl[1] + A.VIG) : k == "pe" ? cl[2] + A.PRE + s * (cl[3] + A.PRE) : cl[4] + s * cl[5]) + ef;
 };
 /* PE por rodada (limite de PE): 1 por degrau; o sobrevivente sempre tem 1 */
 const opPEr = d => (d.campos?.modo || "nex") == "sobrev" ? 1 : opStep(d) + 1;
@@ -89,7 +90,7 @@ const SYSTEMS = {
       { k: "deq", n: "Defesa: equipamento", t: "number" }, { k: "dou", n: "Defesa: outros", t: "number" },
       { k: "prot", n: "Proteção" }, { k: "resi", n: "Resistências" }
     ],
-    der: [{ n: "Defesa", f: d => 10 + d.atributos.AGI + (+d.campos.deq || 0) + (+d.campos.dou || 0) }, { n: "PE / rodada", f: d => opPEr(d) }, { n: "DT dos rituais", f: d => 10 + opPEr(d) + d.atributos.PRE }],
+    der: [{ n: "Defesa", f: d => 10 + d.atributos.AGI + (+d.campos.deq || 0) + (+d.campos.dou || 0) + opEf(d).df }, { n: "LPE", f: d => opLPE(d) }, { n: "DT dos rituais", f: d => 10 + opPEr(d) + d.atributos.PRE + (+d.campos.dtb || 0) }],
     pericias: sk([["Acrobacia","AGI","c"],["Adestramento","PRE","t"],["Artes","PRE","t"],["Atletismo","FOR"],["Atualidades","INT"],["Ciências","INT","t"],["Crime","AGI","tc"],["Diplomacia","PRE"],["Enganação","PRE"],["Fortitude","VIG"],["Furtividade","AGI","c"],["Iniciativa","AGI"],["Intimidação","PRE"],["Intuição","PRE"],["Investigação","INT"],["Luta","FOR"],["Medicina","INT"],["Ocultismo","INT","t"],["Percepção","PRE"],["Pilotagem","AGI","t"],["Pontaria","AGI"],["Profissão","INT","te"],["Profissão","INT","te"],["Reflexos","AGI"],["Religião","PRE","t"],["Sobrevivência","INT"],["Tática","INT","t"],["Tecnologia","INT","t"],["Vontade","PRE"]]),
     listas: [
       { k: "itens", n: "Itens", cols: [{ k: "n", p: "Item", w: 200 }, { k: "c", p: "Categoria", w: 90 }, { k: "e", p: "Espaços", t: "number", w: 80 }] },

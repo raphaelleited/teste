@@ -266,7 +266,7 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
 .odc,.orv{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.orc2{color:var(--mut);font-size:12.5px}
 .orit .oed{display:none}.orit.edit .ovw{display:none}.orit.edit .oed{display:block}
 .ro [data-a^=opblank],.ro [data-a^=oppick],.ro [data-a^=oped],.ro [data-a^=opatk]{display:none}
-.opsk table{font-size:14px}.opsk [data-sk]{white-space:nowrap;font-size:13.5px}.opsk td,.opsk th{padding:4px 3px}.opsk td select{font-size:13px;padding:4px 6px;max-width:112px}.opsk td .sm{width:52px;padding:4px 6px}.opsk .esp{width:100%;margin:2px 0 0}
+.opsk table{font-size:14px}.opsk [data-sk]{white-space:nowrap;font-size:13.5px}.opsk td,.opsk th{padding:4px 3px}.opsk td select{font-size:13px;padding:4px 4px 4px 6px;max-width:124px}.opsk td .sm{width:52px;padding:4px 6px}.opsk .esp{width:100%;margin:2px 0 0}
 /* janelas de escolha */
 .opmd{align-items:flex-start;padding:4vh 12px}.opmb{width:min(780px,100%);max-height:92vh;display:flex;flex-direction:column;padding:16px}.opmb.sm{width:min(360px,100%)}
 .opmh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.opmh h2{margin:0;font-size:1.25rem}
@@ -283,6 +283,67 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
   .optabs{display:none}.opr{padding:12px}.opmd{padding:2vh 8px}.opmb{max-height:96vh;padding:14px}
   .opg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ===== OP1 rodada 2 ===== */
+.picker button .foto,.av .foto,.pc .foto{object-fit:cover;border-radius:50%}
+.av .foto{width:100%;height:100%}
+.picker button svg{width:26px;height:26px}.picker button span{font-size:12px}
+/* perícias */
+.pnm{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap}.pnm small{color:var(--mut);font-size:11.5px;font-weight:600;letter-spacing:.04em}
+.mk{display:inline-flex;align-items:center;font-size:13px;line-height:1;vertical-align:baseline;color:var(--ac);font-weight:700}sup.mk{font-size:13px;vertical-align:baseline;position:relative;top:-.15em}
+.hb{width:13px;height:13px;display:inline-block;vertical-align:-1px}
+.opsk select.tr{font-weight:600;border-width:2px;border-style:solid}
+.opsk select.tr[data-t="0"]{background:#f3f3f1;border-color:#9a9a96;color:#1b1b1b}
+.opsk select.tr[data-t="5"]{background:#2e9e57;border-color:#1f7a41;color:#fff}
+.opsk select.tr[data-t="10"]{background:#2f6fd6;border-color:#2152a5;color:#fff}
+.opsk select.tr[data-t="15"]{background:#ec8a1e;border-color:#b86710;color:#1c1000}
+.opsk select.tr option{background:var(--card);color:var(--fg)}
+.opsk [data-sk]{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700;border:2px solid transparent}
+.opsk tr:has(select.tr[data-t="0"]) [data-sk]{background:#f3f3f1;color:#1b1b1b;border-color:#9a9a96}
+.opsk tr:has(select.tr[data-t="5"]) [data-sk]{background:#2e9e57;color:#fff;border-color:#1f7a41}
+.opsk tr:has(select.tr[data-t="10"]) [data-sk]{background:#2f6fd6;color:#fff;border-color:#2152a5}
+.opsk tr:has(select.tr[data-t="15"]) [data-sk]{background:#ec8a1e;color:#1c1000;border-color:#b86710}
+.opsk .esp{width:100%;margin:4px 0 0}
+/* barras de recurso */
+.rbx .rv{margin-left:auto}
+.bar2{position:relative;display:flex;align-items:center;justify-content:space-between;height:34px;margin-top:6px;border:2px solid var(--bc);border-radius:8px;background:color-mix(in srgb,var(--bc) 14%,var(--bg));overflow:hidden;--bc:var(--ac);width:100%}
+.bar2 .bf{position:absolute;left:0;top:0;bottom:0;background:var(--bc);transition:width .2s;pointer-events:none}
+.bar2 .bo{position:absolute;left:0;bottom:0;height:7px;background:#ffd23f;border-top:1px solid #1b1500;transition:width .2s;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.bar2 button{position:relative;z-index:1;width:34px;height:100%;padding:0;border:0;border-radius:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;text-shadow:0 0 3px #000;filter:drop-shadow(0 0 2px rgba(0,0,0,.85))}
+.bar2 button:hover{background:rgba(255,255,255,.18)}.bar2 button svg{width:20px;height:20px}
+.bar2 .bt{position:relative;z-index:1;flex:1;text-align:center;font:700 13px var(--f-b);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+.ro .bar2 button{pointer-events:none;opacity:.35}
+/* defesa */
+.odef{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.shield{position:relative;width:78px;height:90px;flex:none;color:var(--ac)}.shield svg{position:absolute;inset:0;width:100%;height:100%}.shield path{fill:color-mix(in srgb,var(--ac) 14%,var(--card));stroke:currentColor;stroke-width:5;stroke-linejoin:miter}
+.shield b{position:absolute;left:0;right:0;top:27%;text-align:center;font:700 1.75rem var(--f-b);color:var(--fg)}.shield small{position:absolute;left:0;right:0;top:63%;text-align:center;font:700 9px var(--f-b);letter-spacing:.1em;color:var(--mut)}
+.dms{display:flex;flex-direction:column;gap:6px;width:62px;flex:none}.dm{display:block;margin:0}.dm small{display:block;font-size:10px;color:var(--mut);line-height:1.1}.dm input{width:100%;margin:0;padding:3px 5px;font-size:13px}
+.bxs{display:flex;gap:8px;flex:1 1 170px;min-width:0}
+.bxd{flex:1;min-width:0;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);padding:6px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;margin:0}
+.bxd>small{font:700 10.5px var(--f-b);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}.bxd>b{font:700 1.5rem var(--f-b);line-height:1.15}
+.bxd .bn{display:flex;align-items:center;justify-content:center;gap:3px;margin:0}.bxd .bn small{color:var(--mut)}.bxd input{width:100%;margin:0;padding:3px 5px;font-size:13px;text-align:center}.bxd .bn input{width:56px}
+.fg1{display:grid;gap:8px}.fg1 .fl{margin:0}
+/* roda: LPE */
+.wheel.arte .lpe{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);text-align:center;color:var(--bg);line-height:1;pointer-events:none}
+.wheel.arte .lpe small{display:block;font:700 clamp(.5rem,2.3cqw,.7rem) var(--f-b);letter-spacing:.08em}.wheel.arte .lpe b{font:700 clamp(.95rem,5cqw,1.5rem) var(--f-b)}
+/* OP1 rodada 3: habilidades, avisos, modificações, prestígio */
+.ost{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.ost .ppf{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;text-align:center;display:block}.ost .ppf small{display:block}.ost .ppf input{width:100%;text-align:center;font:700 1.02rem var(--f-b);margin:0;padding:2px}
+.opnt:empty{display:none}.apn>span:first-child{flex:1 1 180px;min-width:0}.apn small{font-weight:400}.apb{display:flex;gap:6px;flex-wrap:wrap}.apm{margin:0 0 8px;font-size:12px}
+.opgb{margin:16px 0 4px;padding:6px 10px;border-radius:6px;background:var(--ac);color:var(--acf,#fff);font:700 13px var(--f-b);letter-spacing:.06em;text-transform:uppercase}.opgb small{font-weight:400;text-transform:none;letter-spacing:0;color:inherit;opacity:.85}
+.hbd{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}.hbm{margin:4px 0;font-size:13px}.hbe,.opri small.hbe{color:var(--ac);font-weight:600}
+.omods{margin:8px 0}.omod{border:1px solid var(--bd);border-radius:6px;margin-top:6px;padding:4px 8px;background:var(--card)}.omod summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.omod summary small{flex:1;color:var(--mut)}.omod summary .ico{margin-left:auto}.omod p{margin:6px 0 2px;font-size:13px}
+.opsk1{cursor:pointer;align-items:center}.opsk1 input{width:auto;margin:0;flex:none}
+/* aviso de ponto de atributo */
+.apn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;border:1.5px solid #ffd23f;background:color-mix(in srgb,#ffd23f 16%,var(--card));border-radius:8px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+.apn button{padding:4px 12px}
+.opn{border:1.5px solid var(--ac);border-radius:8px;padding:8px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+/* rituais */
+.odt{display:flex;gap:8px;margin-bottom:10px}.odt .bxd{max-width:150px}.odt .bxd input{font-size:1rem;font-weight:700}
+.opgh.orit{border-radius:6px;padding:6px 10px}.opgh .elc{font-size:13px;padding:2px 12px}
+.opgc{margin:10px 0 2px;font:700 12px var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--bd);padding-bottom:3px}
+.oinf dt{font:700 12.5px var(--f-b);letter-spacing:.05em;color:var(--fg)}.oinf dd{font-size:13px}
+.orit .oinf dt{color:color-mix(in srgb,var(--c) 55%,var(--fg))}
+.ov{font:700 13.5px var(--f-b);padding:1px 8px;border-radius:5px;margin-right:2px}.ov.dis{background:#1f9d8f;color:#fff}.ov.ver{background:#d9a21b;color:#1a1200}
 </style>
 </head>
 <body>
@@ -297,13 +358,15 @@ details.card summary,details.mopt summary{cursor:pointer;font-weight:600;font-si
 </header>
 <div id="pop" role="menu" hidden><button data-a="nav:camp" role="menuitem">Campanhas</button><button data-a="nav:pers" role="menuitem">Personagens</button><button data-a="pf:open:me" role="menuitem">Meu perfil</button></div>
 <main id="app"></main>
-<script src="config.js?v=12"></script>
-<script src="systems.js?v=12"></script>
-<script src="op-data.js?v=12"></script>
-<script src="missoes.js?v=12"></script>
-<script src="gestao.js?v=12"></script>
-<script src="perfil.js?v=12"></script>
-<script src="op.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="systems.js?v=13"></script>
+<script src="op-data.js?v=13"></script>
+<script src="op-habs.js?v=13"></script>
+<script src="missoes.js?v=13"></script>
+<script src="gestao.js?v=13"></script>
+<script src="perfil.js?v=13"></script>
+<script src="op.js?v=13"></script>
+<script src="op-fx.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

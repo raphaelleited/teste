@@ -349,7 +349,7 @@ const tokSpot = () => { const n = G.m.dados.tokens.filter(onMap).length; return 
 function novoTok(o) { const sp = tokSpot(), t = { id: uid('t'), mapa: G.map, n: o.n || '', src: o.src || null, w: o.w || 7, x: o.x ?? sp.x, y: o.y ?? sp.y, part: o.part || null }; G.m.dados.tokens.push(t); return t; }
 function tokParaPart(p, idx) {
   let src = null, w = 7;
-  if (p.tipo === 'pc') { const t = bib(chars.find(c => c.id === p.pers)?.data?.avatar); src = t?.src || null; w = t?.w || 7; } else { const t = libFor(p.n, idx); src = t?.src || null; w = t?.w || 6; }
+  if (p.tipo === 'pc') { const dd = chars.find(c => c.id === p.pers)?.data, t = bib(dd?.avatar); src = t?.src || (fotoOk(dd?.foto) ? dd.foto : null); w = t?.w || 7; } else { const t = libFor(p.n, idx); src = t?.src || null; w = t?.w || 6; }
   return novoTok({ n: p.n, src, w, part: p.id });
 }
 function redrawTokens() { if (G.vista === 'mapa') drawStage(); drawSel(); }
@@ -517,7 +517,7 @@ document.addEventListener('click', async e => {
     else if (a === 'tkadd') {
       let t;
       if (x === 'bib') { const o = bib(y); t = novoTok({ n: o.n, src: o.src, w: o.w || 7 }); }
-      else if (x === 'pc') { const ch = chars.find(c => c.id === y), o = bib(ch?.data?.avatar); t = novoTok({ n: ch?.nome || 'Personagem', src: o?.src || null, w: o?.w || 7 }); }
+      else if (x === 'pc') { const ch = chars.find(c => c.id === y), o = bib(ch?.data?.avatar); t = novoTok({ n: ch?.nome || 'Personagem', src: o?.src || (fotoOk(ch?.data?.foto) ? ch.data.foto : null), w: o?.w || 7 }); }
       else { const inp = $g('.f-gn'), n = inp.value.trim() || 'Token'; t = novoTok({ n, w: 5 }); inp.value = ''; }
       G.pal = false; saveM(); drawStage(); selAlvo('t', t.id);
     }

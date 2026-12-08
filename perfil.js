@@ -75,7 +75,7 @@ P.drawView = function () {
   const links = (Array.isArray(ex.links) ? ex.links : []).filter(l => l && okLink(l.u)).slice(0, 4);
   const sist = ex.sistema_fav ? `<span class="chip">${esc(gk(ex.sistema_fav))}</span>` : '';
   const visTxt = { campanhas: 'Visível para campanhas em comum e amigos', publico: 'Visível para qualquer usuário logado', privado: 'Privado' }[ex.visibilidade || 'campanhas'];
-  const dest = ex.destaque && ex.destaque.nome ? `<div class="card"><h3>Personagem em destaque</h3><div class="pc" style="cursor:default">${ex.destaque.avatar ? `<img src="img/tokens/${esc(ex.destaque.avatar)}.png" alt="">` : '<div class="ph"></div>'}<div><b>${esc(ex.destaque.nome)}</b><br><small>${esc([gk(ex.destaque.sistema), ex.destaque.classe].filter(Boolean).join(' · '))}</small></div></div></div>` : '';
+  const dest = ex.destaque && ex.destaque.nome ? `<div class="card"><h3>Personagem em destaque</h3><div class="pc" style="cursor:default">${okUrl(ex.destaque.foto) ? `<img class="foto" src="${esc(ex.destaque.foto)}" alt="">` : ex.destaque.avatar ? `<img src="img/tokens/${esc(ex.destaque.avatar)}.png" alt="">` : '<div class="ph"></div>'}<div><b>${esc(ex.destaque.nome)}</b><br><small>${esc([gk(ex.destaque.sistema), ex.destaque.classe].filter(Boolean).join(' · '))}</small></div></div></div>` : '';
   const s = P.st, tot = s ? Object.values(s.sistemas || {}).reduce((a, b) => a + b, 0) : 0;
   const stats = s ? `<div class="card"><h3>Estatísticas</h3><div class="stt"><div><b>${s.fichas}</b><small>${s.fichas === 1 ? 'ficha' : 'fichas'}</small></div><div><b>${s.jogo}</b><small>jogando</small></div><div><b>${s.mestre}</b><small>mestrando</small></div></div>
     ${tot ? `<div style="margin-top:14px">${Object.entries(s.sistemas).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="sbar"><small>${esc(gk(k))}</small><i><u style="width:${Math.round(n / tot * 100)}%"></u></i><small>${n}</small></div>`).join('')}</div>` : ''}
@@ -135,7 +135,7 @@ P.drawEdit = function () {
 function pfEdit(t) {
   const d = P.d; if (!d) return; const k = t.dataset.pf;
   if (k === 'cor') { d.cor = t.value; P.drawEdit(); return; }
-  if (k === 'destId') { d.destId = t.value; const c = P.meus.find(x => x.id === t.value); d.destaque = c ? { nome: c.nome, avatar: c.data?.avatar || '', sistema: c.sistema, classe: c.data?.campos?.classe || '' } : null; return; }
+  if (k === 'destId') { d.destId = t.value; const c = P.meus.find(x => x.id === t.value); d.destaque = c ? { nome: c.nome, avatar: c.data?.avatar || '', foto: c.data?.foto || '', sistema: c.sistema, classe: c.data?.campos?.classe || '' } : null; return; }
   if (k.startsWith('lt:') || k.startsWith('lu:')) { d.links[+k.slice(3)][k[1]] = t.value; return; }
   d[k] = t.value;
   if (k === 'bio') { const e = document.getElementById('pf-cnt'); if (e) e.textContent = d.bio.length + '/600'; }

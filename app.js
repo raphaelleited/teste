@@ -53,6 +53,11 @@ const VIS = { oculta: 'Oculta', visivel: 'Visível', editavel: 'Editável' };
 const LS = () => S.listas || [LI];
 const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'];
 const DI = [['aparencia', 'Aparência'], ['historico', 'Histórico'], ['notas', 'Anotações']];
+const fotoOk = u => typeof u === 'string' && !!BASE && u.startsWith(BASE + '/storage/v1/object/public/avatares/');
+const avSrc = d => fotoOk(d?.foto) ? d.foto : d?.avatar ? `img/tokens/${d.avatar}.png` : '';
+const avImg = d => { const s = avSrc(d); return s ? `<img${fotoOk(d.foto) ? ' class="foto"' : ''} src="${esc(s)}" alt="">` : ''; };
+const HB = '<svg class="hb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-label="Penalidade de carga" role="img"><path d="M6.5 6v12M17.5 6v12M3 9v6M21 9v6M6.5 12h11"/></svg>';
+const pickHTML = d => `<div class="picker">${S.pk === 'op2' ? AV.map(([k, n]) => `<button class="${d.avatar == k && !d.foto ? 'on' : ''}" data-a="av:${k}"><img src="img/tokens/${k}.png" alt=""><small>${n}</small></button>`).join('') : ''}<button data-a="fotoup">${ico('plus')}<span>Enviar minha foto</span></button>${d.avatar || d.foto ? `<button data-a="av:">${ico('x')}<span>Sem imagem</span></button>` : ''}<input type="file" id="ch-file" accept="image/jpeg,image/png,image/webp" hidden></div>`;
 const AV = [['cavan', 'Cavan'], ['malik', 'Malik'], ['muirenn', 'Muirenn'], ['rhiona', 'Rhiona'], ['rowan', 'Rowan'], ['sira', 'Sira']];
 const compile = () => { if (S.mod) { MOD = new Function('v', 'return ' + S.mod); PER = new Function('n', 't', 'm', 'return ' + S.pericia); } };
 const useSys = s => { S = s; compile(); };
@@ -190,7 +195,7 @@ function card(c, ctx) {
   const d = c.data, s = sysOf(c), m = mesaDe(c);
   const sb = [d.campos?.classe, s.centro ? `NEX ${d.campos?.nex ?? ''}%` : `Nível ${d.nivel}`].filter(Boolean).join(' · ');
   const tag = ctx === 'mesa' ? [c.owner !== ME.id ? NOMES[c.owner] : null, d.porMestre ? 'Mestre' : null, VIS[d.vis || 'oculta']] : [META[c.sistema]?.nome, c.mesa_id ? 'Em ' + (m?.nome || 'campanha') : 'Sem campanha'];
-  return `<div class="card pc" data-a="ver:${c.id}">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : '<div class="ph"></div>'}<div><b>${esc(c.nome)}</b><br><small>${esc(sb)}</small><br><small>${esc(tag.filter(Boolean).join(' · '))}</small>
+  return `<div class="card pc" data-a="ver:${c.id}">${avSrc(d) ? avImg(d) : '<div class="ph"></div>'}<div><b>${esc(c.nome)}</b><br><small>${esc(sb)}</small><br><small>${esc(tag.filter(Boolean).join(' · '))}</small>
   ${(d.recursos || []).filter(r => 'm' in r).slice(0, 3).map(r => `<div style="margin-top:6px"><small>${esc(r.n)} <b>${r.v} | ${r.m}</b></small>${cubes(r, 0, true)}</div>`).join('')}</div></div>`;
 }
 function drawMesa() {
@@ -239,9 +244,9 @@ function fields(g, h) {
 function head() {
   const d = cur.data, nv = S.centro ? '' : `<label class="fl"><small>Nível</small><input type="number" data-p="nivel" value="${d.nivel}"></label>`;
   const vis = cur.mesa_id ? `<label class="fl"><small>Visibilidade</small>${sel('vis', d.vis || 'oculta', [['oculta', 'Oculta'], ['visivel', 'Somente leitura'], ['editavel', 'Editável']])}</label>` : '';
-  return `<div class="card"><div class="head"><button class="av${d.avatar ? '' : ' empty'}" data-a="pick" aria-label="Escolher imagem do personagem">${d.avatar ? `<img src="img/tokens/${esc(d.avatar)}.png" alt="">` : ico('user')}</button>
+  return `<div class="card"><div class="head"><button class="av${d.avatar ? '' : ' empty'}" data-a="pick" aria-label="Escolher imagem do personagem">${avSrc(d) ? avImg(d) : ico('user')}</button>
   <div class="hm"><textarea class="name" rows="1" data-nl="1" data-p="@nome" aria-label="Nome do personagem" placeholder="Nome do personagem">\n${esc(cur.nome)}</textarea><div class="meta">${fields(undefined, 1)}${nv}${vis}</div></div></div>
-  ${pickOpen ? `<div class="picker">${AV.map(([k, n]) => `<button class="${d.avatar == k ? 'on' : ''}" data-a="av:${k}"><img src="img/tokens/${k}.png" alt=""><small>${n}</small></button>`).join('')}<button data-a="av:">${ico('x')}<span>Sem imagem</span></button></div>` : ''}</div>`;
+  ${pickOpen ? pickHTML(d) : ''}</div>`;
 }
 function dattrs() {
   const d = cur.data;
@@ -272,12 +277,12 @@ function pericias() {
   const th = S.pk == 'op1' ? '<th>Perícia</th><th>Treino</th><th>Outros</th><th>Teste</th>' : S.pk == 'op2' ? '<th>Perícia</th><th>Dado</th><th>Teste</th>' : '<th>Treino</th><th>Perícia</th><th>Bônus</th><th>Total</th>';
   const rows = S.pericias.map((s, i) => {
     const p = d.pericias[i] || {}, f = s.f || '', P = `pericias.${i}.`;
-    const nm = `${esc(s.n)}${f.includes('t') ? '*' : ''}${f.includes('c') ? ' ✚' : ''} ${f.includes('e') ? `<input class="esp" data-p="${P}e" placeholder="especialização" value="${esc(p.e)}">` : ''}<small>${esc(s.a)}</small>`;
-    if (S.pk == 'op1') return `<tr><td>${nm}</td><td>${sel(P + 't', p.t || 0, [[0, 'Destreinado'], [5, 'Treinado +5'], [10, 'Veterano +10'], [15, 'Expert +15']], 1)}</td><td><input type="number" class="sm" data-p="${P}b" value="${p.b || 0}"></td><td><b data-sk="${i}"></b></td></tr>`;
+    const nm = `<span class="pnm">${esc(s.n)}${f.includes('t') ? '<sup class="mk">*</sup>' : ''}${f.includes('c') ? `<span class="mk">${HB}</span>` : ''} <small>${esc(s.a)}</small></span>${f.includes('e') ? `<input class="esp" data-p="${P}e" placeholder="especialização" value="${esc(p.e)}">` : ''}`;
+    if (S.pk == 'op1') return `<tr><td>${nm}</td><td>${sel(P + 't', p.t || 0, [[0, 'Destreinado'], [5, 'Treinado +5'], [10, 'Veterano +10'], [15, 'Expert +15']], 1).replace('<select', `<select class="tr" data-t="${+p.t || 0}"`)}</td><td><input type="number" class="sm" data-p="${P}b" value="${p.b || 0}"></td><td><b data-sk="${i}"></b></td></tr>`;
     if (S.pk == 'op2') return `<tr><td>${nm}</td><td>${sel(P + 't', p.t || 'd4', DICE)}</td><td><span class="tst" data-sk="${i}"></span></td></tr>`;
     return `<tr><td><input type="checkbox" data-p="${P}t" ${p.t ? 'checked' : ''}></td><td>${nm}</td><td><input type="number" class="sm" data-p="${P}b" value="${p.b || 0}"></td><td><b data-sk="${i}"></b></td></tr>`;
   }).join('');
-  return `<div class="tw"><table><tr>${th}</tr>${rows}</table></div>${S.pk == 'op1' ? '<p><small>* Somente treinada. ✚ Penalidade de carga.</small></p>' : ''}`;
+  return `<div class="tw"><table><tr>${th}</tr>${rows}</table></div>${S.pk == 'op1' ? `<p class="mut"><small>* Somente treinada. <span class="mk">${HB}</span> Penalidade de carga.</small></p>` : ''}`;
 }
 function listTab(l) {
   const d = cur.data;
@@ -326,7 +331,7 @@ function calc() {
   document.querySelectorAll('[data-sk]').forEach(e => {
     const s = S.pericias[e.dataset.sk], p = d.pericias[e.dataset.sk] || {}, A = d.atributos[s.a];
     if (S.pk == 'num') e.textContent = fmt(PER(d.nivel, p.t ? 1 : 0, MOD(A)) + (p.b || 0));
-    else if (S.pk == 'op1') { const b = (+p.t || 0) + (+p.b || 0); e.textContent = (A > 0 ? A : 2) + 'd20' + (b ? fmt(b) : '') + (A > 0 ? '' : ' (menor)'); }
+    else if (S.pk == 'op1') { const ef = opEfPer(s.n), b = (+p.t || 0) + (+p.b || 0) + ef; e.title = ef ? `Inclui +${ef} de habilidades` : ''; e.textContent = (A > 0 ? A : 2) + 'd20' + (b ? fmt(b) : '') + (A > 0 ? '' : ' (menor)'); }
     else e.innerHTML = `${shape(p.t || 'd4')}<span>+</span>${shape(A)}`;
   });
   d.recursos.forEach((r, i) => {
@@ -385,6 +390,17 @@ app.addEventListener('input', e => {
   if (S.pk === 'op1' && opInput(p, t)) return;
   calc(); dirty();
 });
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'ch-file') return;
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !cur) return;
+  try {
+    if (!/^image\//.test(f.type)) throw new Error('Escolha um arquivo de imagem (JPG, PNG ou WebP).');
+    const blob = await cropper(f, 1, 400); if (!blob) return;
+    const url = await sobe(blob, 'pers'), old = cur.data.foto;
+    cur.data.foto = url; cur.data.avatar = ''; if (old) apagaFoto(old);
+    pickOpen = false; dirty(); sheet();
+  } catch (err) { alert(err.message); }
+});
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.vazio .card, .join')) (e.target.closest('.vazio .card, .join, .vazio').querySelector('button.pri, button'))?.click(); });
 
 const openSheet = id => abrir((view === 'mesa' ? chars : CH).find(c => c.id === id), view === 'mesa' ? 'mesa' : 'pers');
@@ -396,7 +412,7 @@ document.addEventListener('click', async e => {
   if (b.tagName === 'A') e.preventDefault();
   const [a, x, y, z] = b.dataset.a.split(':');
   closePop();
-  if (cur && view === 'sheet' && !canEdit(cur) && ['add', 'del', 'addrec', 'delrec', 'cube', 'rel', 'av', 'pick'].includes(a)) return;
+  if (cur && view === 'sheet' && !canEdit(cur) && ['add', 'del', 'addrec', 'delrec', 'cube', 'rel', 'av', 'pick', 'fotoup'].includes(a)) return;
   try {
     /* conta */
     if (a === 'login') await iniciar(await auth('token?grant_type=password', { email: $('#le').value.trim(), password: $('#ls').value }));
@@ -451,7 +467,8 @@ document.addEventListener('click', async e => {
     else if (a === 'tab') { tab = x; sheet(); }
     else if (a === 'sub') { sub = x; sheet(); }
     else if (a === 'pick') { pickOpen = !pickOpen; sheet(); }
-    else if (a === 'av') { cur.data.avatar = x; pickOpen = false; dirty(); sheet(); }
+    else if (a === 'fotoup') document.getElementById('ch-file')?.click();
+    else if (a === 'av') { const old = cur.data.foto; cur.data.avatar = x; cur.data.foto = ''; if (old) apagaFoto(old); pickOpen = false; dirty(); sheet(); }
     else if (a === 'cube') { const r = cur.data.recursos[x], k = +y + 1; r.v = r.v === k ? k - 1 : k; document.querySelector(`[data-p="recursos.${x}.v"]`).value = r.v; calc(); dirty(); }
     else if (a === 'rel') { const it = cur.data[x][y], k = +z + 1; it.g = (+it.g || 0) === k ? k - 1 : k; dirty(); sheet(); }
     else if (a === 'add') {
