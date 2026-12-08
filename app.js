@@ -12,7 +12,8 @@ const IC = {
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  out: '<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/>', in: '<path d="M14 5h5v14h-5M10 8l4 4-4 4M14 12H5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
+  out: '<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/>', in: '<path d="M14 5h5v14h-5M10 8l4 4-4 4M14 12H5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>'
 };
 const ico = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const btn = (a, i, t, c = '', l = '') => `<button class="${c}" data-a="${a}"${l ? ` aria-label="${l}"` : ''}>${ico(i)}${t ? `<span>${t}</span>` : ''}</button>`;
@@ -303,18 +304,19 @@ function vinculo() {
   const el = MESAS.filter(m => sisKey(m) === cur.sistema);
   return el.length ? `<select id="cs" aria-label="Campanha" style="width:auto;margin:0">${el.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select>${btn('vinc2', 'link', 'Adicionar à campanha', 'pri')}` : '';
 }
-function abrir(c, f) { document.querySelector('main').classList.remove('wide'); cur = c; from = f; view = 'sheet'; tab = 'itens'; pickOpen = false; useSys(sysOf(c)); sheet(); }
+function abrir(c, f) { document.querySelector('main').classList.remove('wide'); cur = c; from = f; view = 'sheet'; tab = 'itens'; pickOpen = false; useSys(sysOf(c)); if (S.pk === 'op1') { opSec = 'roda'; opOpen.clear(); opEdt.clear(); } sheet(); }
 function sheet() {
   applyCls();
-  app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}${cur.mesa_id ? `<span class="pill chip">${esc(mesaDe(cur)?.nome || 'Campanha')}</span>` : ''}${!canEdit(cur) ? '<span class="pill chip">Somente leitura</span>' : ''}<span style="flex:1"></span>${cur.owner === ME.id && cur.sistema !== 'custom' ? vinculo() : ''}${canCfg(cur) ? btn('excluir', 'trash', 'Excluir', 'danger') : ''}</div>${head()}
+  document.querySelector('main').classList.toggle('wide', S.pk === 'op1');
+  app.innerHTML = `<div class="bar">${btn('voltar', 'back', 'Voltar')}${cur.mesa_id ? `<span class="pill chip">${esc(mesaDe(cur)?.nome || 'Campanha')}</span>` : ''}${!canEdit(cur) ? '<span class="pill chip">Somente leitura</span>' : ''}<span style="flex:1"></span>${cur.owner === ME.id && cur.sistema !== 'custom' ? vinculo() : ''}${canCfg(cur) ? btn('excluir', 'trash', 'Excluir', 'danger') : ''}</div>${S.pk === 'op1' ? opBody() : `${head()}
   <div class="sheet" id="sheet"><div>${S.dado ? dattrs() : wheel()}${resources()}${ident()}</div>
-  <div class="card"><div class="tabs">${TABS().map(t => `<button class="${tab === t.k ? 'on' : ''}" data-a="tab:${t.k}">${t.n}</button>`).join('')}</div>${tabHTML()}</div></div>`;
-  calc(); perms(); growAll();
+  <div class="card"><div class="tabs">${TABS().map(t => `<button class="${tab === t.k ? 'on' : ''}" data-a="tab:${t.k}">${t.n}</button>`).join('')}</div>${tabHTML()}</div></div>`}`;
+  calc(); perms(); if (S.pk === 'op1') opShow(); else growAll();
 }
 function perms() {
   const ro = !canEdit(cur);
   app.classList.toggle('ro', ro);
-  if (ro) app.querySelectorAll('.sheet input,.sheet select,.sheet textarea,.head input,.head select,.av').forEach(e => e.disabled = true);
+  if (ro) app.querySelectorAll('.sheet input,.sheet select,.sheet textarea,.opsheet input,.opsheet select,.opsheet textarea,.head input,.head select,.av').forEach(e => e.disabled = true);
   const v = app.querySelector('[data-p="vis"]'); if (v) v.disabled = !canCfg(cur);
 }
 function calc() {
@@ -339,12 +341,13 @@ function calc() {
   document.querySelectorAll('[data-rm]').forEach(e => e.textContent = d.recursos[e.dataset.rm].m);
   document.querySelectorAll('[data-der]').forEach(e => e.textContent = S.der[e.dataset.der].f(d));
   document.querySelectorAll('[data-cubes]').forEach(e => e.innerHTML = cubes(d.recursos[e.dataset.cubes], e.dataset.cubes));
+  if (S.pk === 'op1') opCalc();
   if (ch) dirty();
 }
 
 /* ---------- Caixas de texto que crescem e quebram a linha ---------- */
 const grow = t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };
-const growAll = () => app.querySelectorAll('.sheet textarea,.head textarea').forEach(grow);
+const growAll = () => app.querySelectorAll('.sheet textarea,.opsheet textarea,.head textarea').forEach(grow);
 addEventListener('resize', growAll);
 document.fonts?.ready.then(growAll);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.nl) { e.preventDefault(); e.target.blur(); } });
@@ -379,6 +382,7 @@ app.addEventListener('input', e => {
   if (t.tagName === 'TEXTAREA') grow(t);
   setp(p, t.type === 'checkbox' ? +t.checked : (t.type === 'number' || t.dataset.n) ? (+t.value || 0) : t.value);
   if (p === 'campos.classe') applyCls();
+  if (S.pk === 'op1' && opInput(p, t)) return;
   calc(); dirty();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.vazio .card, .join')) (e.target.closest('.vazio .card, .join, .vazio').querySelector('button.pri, button'))?.click(); });
@@ -443,6 +447,7 @@ document.addEventListener('click', async e => {
     else if (a === 'desv') { await api('PATCH', 'personagens', 'id=eq.' + cur.id, { mesa_id: null }); cur.mesa_id = null; sheet(); }
     else if (a === 'vinc2') { const id = $('#cs').value; await api('PATCH', 'personagens', 'id=eq.' + cur.id, { mesa_id: id }); cur.mesa_id = id; sheet(); }
     /* ficha */
+    else if (a.startsWith('op')) await opAct(a, x, y, z);
     else if (a === 'tab') { tab = x; sheet(); }
     else if (a === 'sub') { sub = x; sheet(); }
     else if (a === 'pick') { pickOpen = !pickOpen; sheet(); }
@@ -454,7 +459,7 @@ document.addEventListener('click', async e => {
       (cur.data[x] ??= []).push(l ? Object.fromEntries(l.cols.map(c => [c.k, c.v ?? (c.o ? c.o[0] : c.cub ? 0 : '')])) : { n: '', d: '', tipo: sub });
       dirty(); sheet();
     }
-    else if (a === 'del') { cur.data[x].splice(+y, 1); dirty(); sheet(); }
+    else if (a === 'del') { cur.data[x].splice(+y, 1); if (S.pk === 'op1') { opOpen.clear(); opEdt.clear(); } dirty(); sheet(); }
     else if (a === 'addrec') { cur.data.recursos.push({ n: 'Recurso', v: 0, m: 0 }); dirty(); sheet(); }
     else if (a === 'delrec') { cur.data.recursos.splice(+x, 1); dirty(); sheet(); }
   } catch (err) { alert(err.message); }

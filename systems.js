@@ -61,30 +61,35 @@ const PRONTOS = [
 ];
 
 const OP_CL = { combatente: [20, 4, 2, 2, 12, 3], especialista: [16, 3, 3, 3, 16, 4], ocultista: [12, 2, 4, 4, 20, 5] };
+/* Degrau de progressão: NEX (5% = 1 degrau), Nível (nível 1 = degrau 0, como NEX 5%) ou Estágio do sobrevivente */
+const opStep = d => {
+  const c = d.campos || {}, m = c.modo || "nex";
+  return Math.max(0, m == "nivel" ? Math.min(20, +c.nvl || 1) - 1 : m == "sobrev" ? Math.min(5, +c.est || 1) - 1 : Math.ceil((+c.nex || 5) / 5) - 1);
+};
 const opAuto = (k, d) => {
-  const c = d.campos || {}, cl = OP_CL[(c.classe || "").trim().toLowerCase()], A = d.atributos;
+  const c = d.campos || {}, A = d.atributos, s = opStep(d);
+  if ((c.modo || "nex") == "sobrev") return k == "pv" ? 8 + A.VIG + s * 2 : k == "pe" ? 2 + A.PRE + s : 8 + s * 2;
+  const cl = OP_CL[(c.classe || "").trim().toLowerCase()];
   if (!cl) return null;
-  const s = Math.max(0, Math.ceil((+c.nex || 5) / 5) - 1);
   return k == "pv" ? cl[0] + A.VIG + s * (cl[1] + A.VIG) : k == "pe" ? cl[2] + A.PRE + s * (cl[3] + A.PRE) : cl[4] + s * cl[5];
 };
+/* PE por rodada (limite de PE): 1 por degrau; o sobrevivente sempre tem 1 */
+const opPEr = d => (d.campos?.modo || "nex") == "sobrev" ? 1 : opStep(d) + 1;
 
 const SYSTEMS = {
   op1: {
-    nome: "Ordem Paranormal RPG", pk: "op1", arte: true, base: 0, init: { nex: 5 }, centro: { p: "campos.nex", n: "NEX %" }, auto: opAuto,
+    nome: "Ordem Paranormal RPG", pk: "op1", arte: true, base: 0, init: { modo: "nex", nex: 5, nvl: 1, nexl: 5, est: 1 }, auto: opAuto,
     atributos: ["AGI", "INT", "VIG", "PRE", "FOR"].map(k => ({ k })),
     recursos: [{ n: "PV", v: 0, m: 0, auto: "pv", a: 0 }, { n: "PE", v: 0, m: 0, auto: "pe", a: 0 }, { n: "SAN", v: 0, m: 0, auto: "san", a: 0 }],
     campos: [
-      { k: "origem", n: "Origem", h: 1, l: ["Acadêmico", "Agente de Saúde", "Amnésico", "Artista", "Atleta", "Chef", "Criminoso", "Cultista Arrependido", "Desgarrado", "Engenheiro", "Executivo", "Escritor", "Investigador", "Jornalista", "Lutador", "Magnata", "Mercenário", "Militar", "Operário", "Policial", "Religioso", "Servidor Público", "T.I.", "Teórico da Conspiração", "Trabalhador Rural", "Trambiqueiro", "Universitário", "Vítima"] },
-      { k: "classe", n: "Classe", h: 1, l: ["Combatente", "Especialista", "Ocultista"] },
-      { k: "trilha", n: "Trilha", h: 1, l: ["Aniquilador", "Comandante de Campo", "Guerreiro", "Operações Especiais", "Tropa de Choque", "Atirador de Elite", "Infiltrador", "Médico de Campo", "Negociador", "Técnico", "Conduíte", "Flagelador", "Graduado", "Intuitivo", "Lâmina Paranormal"] },
+      { k: "origem", n: "Origem", h: 1, l: ["Acadêmico", "Agente de Saúde", "Amnésico", "Artista", "Atleta", "Chef", "Criminoso", "Cultista Arrependido", "Desgarrado", "Engenheiro", "Executivo", "Escritor", "Investigador", "Jornalista", "Lutador", "Magnata", "Mercenário", "Militar", "Operário", "Policial", "Religioso", "Servidor Público", "T.I.", "Teórico da Conspiração", "Trabalhador Rural", "Trambiqueiro", "Universitário", "Vítima", "Amigo dos Animais", "Astronauta", "Chef do Outro Lado", "Cosplayer", "Diplomata", "Experimento", "Explorador", "Fotógrafo", "Inventor Paranormal", "Jovem Místico", "Legista do Turno da Noite", "Mateiro", "Mergulhador", "Nerd Entusiasta", "Profetizado", "Psicólogo", "Repórter Investigativo"] },
+      { k: "classe", n: "Classe", h: 1, o: ["Combatente", "Especialista", "Ocultista", "Sobrevivente"] },
+      { k: "trilha", n: "Trilha", h: 1 },
       { k: "desl", n: "Deslocamento", v: "9m / 6q" },
       { k: "deq", n: "Defesa: equipamento", t: "number" }, { k: "dou", n: "Defesa: outros", t: "number" },
-      { k: "prot", n: "Proteção" }, { k: "resi", n: "Resistências" },
-      { k: "presti", n: "Pontos de prestígio", t: "number", g: "itens" }, { k: "patente", n: "Patente", g: "itens" },
-      { k: "limite", n: "Limite de itens (I / II / III / IV)", g: "itens" }, { k: "credito", n: "Limite de crédito", g: "itens" }, { k: "carga", n: "Carga máx.", g: "itens" },
-      { k: "dt", n: "DT dos rituais", t: "number", g: "rituais" }
+      { k: "prot", n: "Proteção" }, { k: "resi", n: "Resistências" }
     ],
-    der: [{ n: "Defesa", f: d => 10 + d.atributos.AGI + (+d.campos.deq || 0) + (+d.campos.dou || 0) }, { n: "PE / rodada", f: d => Math.ceil((+d.campos.nex || 5) / 5) }],
+    der: [{ n: "Defesa", f: d => 10 + d.atributos.AGI + (+d.campos.deq || 0) + (+d.campos.dou || 0) }, { n: "PE / rodada", f: d => opPEr(d) }, { n: "DT dos rituais", f: d => 10 + opPEr(d) + d.atributos.PRE }],
     pericias: sk([["Acrobacia","AGI","c"],["Adestramento","PRE","t"],["Artes","PRE","t"],["Atletismo","FOR"],["Atualidades","INT"],["Ciências","INT","t"],["Crime","AGI","tc"],["Diplomacia","PRE"],["Enganação","PRE"],["Fortitude","VIG"],["Furtividade","AGI","c"],["Iniciativa","AGI"],["Intimidação","PRE"],["Intuição","PRE"],["Investigação","INT"],["Luta","FOR"],["Medicina","INT"],["Ocultismo","INT","t"],["Percepção","PRE"],["Pilotagem","AGI","t"],["Pontaria","AGI"],["Profissão","INT","te"],["Profissão","INT","te"],["Reflexos","AGI"],["Religião","PRE","t"],["Sobrevivência","INT"],["Tática","INT","t"],["Tecnologia","INT","t"],["Vontade","PRE"]]),
     listas: [
       { k: "itens", n: "Itens", cols: [{ k: "n", p: "Item", w: 200 }, { k: "c", p: "Categoria", w: 90 }, { k: "e", p: "Espaços", t: "number", w: 80 }] },
